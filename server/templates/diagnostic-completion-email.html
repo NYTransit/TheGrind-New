@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your SAT Diagnostic Results</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f8fafc;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #2E6BFF 0%, #FF7A1A 100%);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .score-section {
+            text-align: center;
+            padding: 40px 20px;
+            background-color: #f8fafc;
+        }
+        .score-number {
+            font-size: 72px;
+            font-weight: bold;
+            color: #1f2937;
+            margin: 20px 0;
+        }
+        .score-image {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .snapshot-section {
+            padding: 30px 20px;
+            display: flex;
+            gap: 20px;
+        }
+        .snapshot-card {
+            flex: 1;
+            padding: 25px;
+            border-radius: 12px;
+            min-height: 150px;
+        }
+        .strengths-card {
+            background-color: #f0fdf4;
+            border: 2px solid #22c55e;
+        }
+        .needs-work-card {
+            background-color: #fff7ed;
+            border: 2px solid #f97316;
+        }
+        .card-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .strengths-title {
+            color: #16a34a;
+        }
+        .needs-work-title {
+            color: #ea580c;
+        }
+        .domain-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .domain-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        .check-icon {
+            color: #16a34a;
+            font-size: 18px;
+        }
+        .lightning-icon {
+            color: #ea580c;
+            font-size: 18px;
+        }
+        .whats-next-section {
+            padding: 40px 20px;
+            background-color: #f8fafc;
+        }
+        .whats-next-title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            color: #1f2937;
+        }
+        .progression-strip {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+        .progression-block {
+            flex: 1;
+            max-width: 160px;
+            text-align: center;
+            padding: 20px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .progression-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+        .progression-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #1f2937;
+        }
+        .progression-desc {
+            font-size: 14px;
+            color: #6b7280;
+        }
+        .cta-section {
+            background: linear-gradient(135deg, #2E6BFF 0%, #FF7A1A 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        .cta-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .cta-subtitle {
+            font-size: 18px;
+            margin-bottom: 25px;
+            opacity: 0.9;
+        }
+        .cta-button {
+            display: inline-block;
+            background-color: white;
+            color: #2E6BFF;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: transform 0.2s;
+        }
+        .cta-button:hover {
+            transform: translateY(-2px);
+        }
+        .footer {
+            text-align: center;
+            padding: 30px 20px;
+            background-color: #1f2937;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        @media (max-width: 600px) {
+            .snapshot-section {
+                flex-direction: column;
+            }
+            .progression-strip {
+                flex-direction: column;
+                align-items: center;
+            }
+            .score-number {
+                font-size: 60px;
+            }
+            .score-image img {
+                width: 100% !important;
+                max-width: 500px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            🔥 Your SAT Journey Starts Now 🔥
+        </div>
+
+        <!-- Score Section -->
+        <div class="score-section">
+            <img src="{{scoreGaugeImage}}" alt="SAT baseline {{compositScore}} on a 400-1600 scale with marker" style="width: 600px; height: auto; max-width: 100%; display: block; margin: 0 auto;" />
+        </div>
+
+        <!-- Snapshot Section -->
+        <div class="snapshot-section">
+            <!-- Strengths Card -->
+            <div class="snapshot-card strengths-card">
+                <div class="card-title strengths-title">
+                    <span class="check-icon">✓</span>
+                    Strengths
+                </div>
+                <ul class="domain-list">
+                    {{#each strengths}}
+                    <li class="domain-item">
+                        <span class="check-icon">✓</span>
+                        {{this}}
+                    </li>
+                    {{/each}}
+                </ul>
+            </div>
+
+            <!-- Needs Work Card -->
+            <div class="snapshot-card needs-work-card">
+                <div class="card-title needs-work-title">
+                    <span class="lightning-icon">⚡</span>
+                    Needs Work
+                </div>
+                <ul class="domain-list">
+                    {{#each needsWork}}
+                    <li class="domain-item">
+                        <span class="lightning-icon">⚡</span>
+                        {{this}}
+                    </li>
+                    {{/each}}
+                </ul>
+            </div>
+        </div>
+
+        <!-- What's Next Section -->
+        <div class="whats-next-section">
+            <div class="whats-next-title">What's Next</div>
+            <div class="progression-strip">
+                <div class="progression-block">
+                    <div class="progression-icon">📅</div>
+                    <div class="progression-title">Daily Drops</div>
+                    <div class="progression-desc">New AI-generated questions every day</div>
+                </div>
+                <div class="progression-block">
+                    <div class="progression-icon">🎯</div>
+                    <div class="progression-title">Adaptive Practice</div>
+                    <div class="progression-desc">Adjusts difficulty to keep you challenged</div>
+                </div>
+                <div class="progression-block">
+                    <div class="progression-icon">📈</div>
+                    <div class="progression-title">Track Progress</div>
+                    <div class="progression-desc">Shows projected score climbing</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Section -->
+        <div class="cta-section">
+            <div class="cta-title">🎯 Push past your baseline. Unlock your full prep plan today.</div>
+            <div class="cta-subtitle">Sign up now and get 50% off your annual subscription.</div>
+            <a href="{{subscriptionUrl}}" class="cta-button">Unlock Full Access →</a>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            Lock in. Level up. Let's go.<br>
+            — The Grind Team
+        </div>
+    </div>
+</body>
+</html>

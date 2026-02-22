@@ -1,0 +1,93 @@
+DAILY DROP ENGINE – V2 (Streamlined)
+
+Overview
+
+The Daily Drop is the engagement engine of the platform. It delivers a short, personalized practice set every day (5–10 minutes, ~8 questions). The goal is to reinforce weak areas, maintain confidence, and steadily push students upward from their baseline.
+
+⸻
+
+Core Framework
+	•	Drop Size: 8 questions per day
+	•	Sections: English and Math (served together)
+	•	Session Time: ~5–10 minutes
+	•	Inventory Source: Practice question bank (separate from baseline)
+	•	Level Mapping: User Level (1–9) mapped to SAT score bands (500–740 in 40-point increments)
+
+⸻
+
+Question Composition
+
+Default Rule (60/20/20)
+	•	60% Growth Areas (skills with <70% recent accuracy)
+	•	20% Current Level (user’s baseline or adjusted band)
+	•	20% Confidence Building (one band below current level)
+
+Dynamic Adjustments
+	•	If user has 3+ weak domains → 70/20/10 (growth-heavy)
+	•	If user has ≤1 weak domain → 40/40/20 (balanced reinforcement)
+	•	Fallbacks: If a bucket cannot fill, overflow to Current → Confidence → Growth
+
+⸻
+
+Growth Area Detection
+	•	Based on last 7 days of activity
+	•	Weighted Accuracy: Recent days weigh more heavily than older days
+	•	Domains with accuracy <70% prioritized
+	•	At least two different domains appear in Growth set (prevents monotony)
+
+⸻
+
+Anti-Repetition System
+	•	Questions cannot repeat within 14 days
+	•	For domains with smaller pools (<150 items), exclusion window shrinks to 7 days
+	•	Guarantees variety while preserving sufficient coverage
+
+⸻
+
+Level Progression
+	•	Daily Drop questions adjust based on ongoing performance:
+	•	Promotion Rule: If ≥65% of Growth/Current items answered Strong across 3 consecutive days, user moves up +40 points
+	•	Stability Rule: If ≥55% Weak across 3 consecutive days, hold level but shift composition more toward Growth
+	•	Users cannot move more than one band in any rolling 7-day period
+
+⸻
+
+Performance States
+	•	Strong: Correct + Fast/On-Pace timing → evidence of mastery
+	•	Moderate: Correct but Slow, or Incorrect but On-Pace → some competence
+	•	Weak: Incorrect + Slow → needs reinforcement
+
+(Timing thresholds align with baseline engine: Fast, On-Pace, Slow)
+
+⸻
+
+XP & Rewards
+	•	Correct Answer: 10 XP
+	•	Speed Bonus: +3 XP (Fast), +1 XP (On-Pace), none if Slow
+	•	Completion Bonus: +15 XP for finishing all 8 questions
+	•	Review Bonus: +2 XP per explanation viewed (capped at +6 per session)
+	•	Streak Bonuses: +5 XP (day 3+), +10 XP (day 7+)
+
+⸻
+
+Stop & Reset Rules
+	•	Daily Reset: Midnight ET (default)
+	•	Optional Rolling Reset: New drop becomes available 24 hours after completion (future enhancement)
+	•	Drop Always Fills: Fallbacks ensure 8 questions are delivered even with thin inventory
+
+⸻
+
+Outputs to User
+	•	8-question personalized practice set
+	•	Mix of Growth, Current, and Confidence-building items
+	•	XP rewards + streak progress
+	•	Explanations for each question to reinforce learning
+
+⸻
+
+Benefits of Daily Drop v2
+	•	Keeps students engaged with short, daily practice sessions
+	•	Personalized to weaknesses without being repetitive
+	•	Balances reinforcement (confidence) and challenge (growth)
+	•	Provides steady upward progression linked to baseline bands
+	•	Encourages consistent use with XP, streaks, and review incentives

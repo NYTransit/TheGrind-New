@@ -1,0 +1,104 @@
+Replit Spec: SAT Math Question Generation (Bands 720–780)
+
+Goal
+
+Produce 400 new SAT Math questions.
+	•	100 at 720, 100 at 740, 100 at 760, 100 at 780.
+	•	Each set of 100 split evenly into four domains:
+• 25 Algebra & Advanced Math
+• 25 Functions
+• 25 Problem Solving & Data Analysis (PSD)
+• 25 Geometry & Trig
+
+Each item must have four answer choices (A, B, C, D), one correct, three distractors, and concise explanations for all four options.
+
+⸻
+
+Model and Setup
+	•	Use gpt-5-mini for generation, scoring, and explanation refinement.
+	•	Temperature: 0.2 for generation, 0.0 for classification and explanation checks.
+	•	API key stored in Replit Secrets.
+	•	Uploaded reference packets (Equivalent Expressions, Nonlinear Functions, Nonlinear Equations/Systems) are style guides. Do not copy them, but mimic structure, traps, and difficulty.
+
+⸻
+
+Data Fields to Capture
+	•	SAT Score band (720, 740, 760, or 780)
+	•	Math domain (Algebra & Advanced Math, Functions, PSD, Geometry/Trig)
+	•	Math subdomain (from a fixed list)
+	•	Question text
+	•	Choices labeled A, B, C, D
+	•	Correct option (A, B, C, or D)
+	•	Correct answer text
+	•	Distractor A, B, C (one per incorrect option)
+	•	Explanation for the correct answer
+	•	Explanation for each distractor, tied to a specific misconception
+	•	Misconception tags for each distractor (for example: “extraneous root,” “misread scale,” “sign slip”)
+	•	Calculator allowed (true/false)
+	•	Source (“ai_gen_v1”)
+	•	Validator (“openai_gpt5_mini”)
+	•	Validation confidence score
+	•	Reviewed by human (false by default)
+	•	Duplicate hash (for de-duplication checks)
+
+⸻
+
+Subdomains to Rotate
+
+Algebra & Advanced Math: quadratics, systems, rational expressions, radicals, absolute value, inequalities, parameterized expressions.
+Functions: composition, inverses, transformations, exponentials, logarithms, piecewise, domain/range/asymptotics.
+PSD: rates and ratios, weighted averages, percent growth/decay, probability, expected value, combinatorics, modeling from tables or graphs, regression interpretation.
+Geometry & Trig: similarity, right-triangle trig, circles and chords, coordinate geometry, area and volume, laws of sines/cosines, curve-line intersections.
+
+⸻
+
+Difficulty by Band
+	•	720: 2–3 steps, discriminant checks, chained percent changes, right-triangle trig.
+	•	740: 3 steps, rational restrictions, log/exponential manipulation, circle theorems.
+	•	760: absolute value or radical systems, function composition chains, conditional probability.
+	•	780: 4+ steps, quadratic inequality constraints, asymptotic behavior, dependent probability, advanced solids.
+
+⸻
+
+Batching
+	•	25 items per batch.
+	•	4 batches per band.
+	•	Batch names: gen_{band}_{domain}_batch_{n}.
+	•	Suggested order: start with 780 and work downward.
+
+⸻
+
+Correct Answer Distribution
+	•	Each batch must keep the correct answer evenly spread across A, B, C, and D.
+	•	Use a 6-6-6-7 pattern per batch: three letters appear 6 times, one letter appears 7 times.
+	•	Rotate which letter gets 7 so that over four batches all letters balance globally.
+
+⸻
+
+Workflow for Each Batch
+	1.	Generation: Ask the model to produce 25 items at the target band and domain, with all required fields.
+	2.	Parsing: Check for missing fields, compute duplicate hashes, discard malformed items.
+	3.	Answer Balance: Re-assign correct answers as needed to enforce the A/B/C/D distribution. Shuffle distractors accordingly and re-map explanations.
+	4.	Classification: Ask the model to classify each item into 720, 740, 760, or 780. Accept if it matches the intended band. Move to adjacent band pool if off by one, discard if farther.
+	5.	Sanity Math Check: Compare the stated correct answer with a quick internal solution sketch. Reject on mismatch.
+	6.	Explanations: Ensure the explanation for each distractor matches its misconception tag. If too generic, refine with a second pass.
+	7.	Write to Database: Save accepted items with all metadata. Strip out internal solution sketches.
+	8.	Human Spot Check: Review 10 items per batch. If more than 10% are weak, adjust prompts and regenerate.
+
+⸻
+
+Logging
+
+For each item: record batch, domain, subdomain, band target, classifier result, action taken (accepted, moved, discarded), duplicate flag, and validation confidence.
+For each batch: record generated, accepted, moved, discarded, and answer balance counts.
+
+⸻
+
+Outcome
+
+You will have:
+	•	100 items each at 720, 740, 760, and 780.
+	•	Even coverage across domains and subdomains.
+	•	Even distribution of correct answers across A/B/C/D.
+	•	Questions aligned with the style of your reference packets, but original.
+	•	Items that include targeted explanations and misconception tags, ready for your Grind database.

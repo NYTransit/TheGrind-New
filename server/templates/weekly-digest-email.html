@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Week on The Grind</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f8fafc;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .greeting {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .tagline {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        .highlights-section {
+            margin: 30px 20px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+            border-radius: 12px;
+            border: 2px solid #a855f7;
+        }
+        .highlights-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #7c3aed;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .highlights-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .highlight-item {
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            border: 1px solid #d8b4fe;
+            text-align: center;
+        }
+        .highlight-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+        .highlight-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #7c3aed;
+        }
+        .score-trend {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #10b981 0%, #16a34a 100%);
+            color: white;
+            border: none;
+        }
+        .score-trend .highlight-label {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        .score-trend .highlight-value {
+            color: white;
+            font-size: 18px;
+        }
+        .skills-section {
+            margin: 30px 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .skills-card {
+            padding: 20px;
+            border-radius: 12px;
+        }
+        .improved-skills {
+            background-color: #f0fdf4;
+            border: 2px solid #22c55e;
+        }
+        .focus-skills {
+            background-color: #fef3c7;
+            border: 2px solid #f59e0b;
+        }
+        .skills-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .improved-title {
+            color: #16a34a;
+        }
+        .focus-title {
+            color: #d97706;
+        }
+        .skills-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .skill-item {
+            font-size: 14px;
+            margin-bottom: 8px;
+            padding: 8px;
+            background-color: white;
+            border-radius: 6px;
+            border: 1px solid #e5e7eb;
+        }
+        .next-week-section {
+            margin: 30px 20px;
+            padding: 25px;
+            background-color: #f8fafc;
+            border-radius: 12px;
+            border: 2px solid #94a3b8;
+        }
+        .next-week-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #475569;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .plan-item {
+            margin-bottom: 12px;
+            padding: 12px;
+            background-color: white;
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+        }
+        .plan-day {
+            font-weight: bold;
+            color: #1e40af;
+            margin-bottom: 4px;
+        }
+        .plan-task {
+            font-size: 14px;
+            color: #4b5563;
+        }
+        .plan-note {
+            margin-top: 15px;
+            padding: 12px;
+            background-color: #dbeafe;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #1e40af;
+            text-align: center;
+        }
+        .tip-section {
+            margin: 30px 20px;
+            padding: 25px;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 12px;
+            border: 2px solid #f59e0b;
+        }
+        .tip-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #92400e;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .tip-content {
+            font-size: 15px;
+            color: #78350f;
+            line-height: 1.5;
+        }
+        .cta-section {
+            background: linear-gradient(135deg, #2E6BFF 0%, #FF7A1A 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            margin: 30px 20px;
+            border-radius: 12px;
+        }
+        .cta-text {
+            font-size: 18px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        .cta-button {
+            display: inline-block;
+            background-color: white;
+            color: #2E6BFF;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: transform 0.2s;
+        }
+        .cta-button:hover {
+            transform: translateY(-2px);
+        }
+        .closing {
+            background-color: #f8fafc;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .closing-message {
+            font-size: 16px;
+            color: #374151;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+        .footer {
+            background-color: #1f2937;
+            color: #9ca3af;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+        }
+        .footer a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        .footer-links {
+            margin-top: 15px;
+        }
+        .footer-links a {
+            margin: 0 10px;
+        }
+        @media (max-width: 600px) {
+            .highlights-grid {
+                grid-template-columns: 1fr;
+            }
+            .skills-section {
+                grid-template-columns: 1fr;
+            }
+            .greeting {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="greeting">Weekly grind check-in, {{firstName}}.</div>
+            <div class="tagline">{{weeklyMessage}}</div>
+        </div>
+
+        <!-- Highlights Section -->
+        <div class="highlights-section">
+            <div class="highlights-title">This Week's Progress</div>
+            <div class="highlights-grid">
+                <div class="highlight-item">
+                    <div class="highlight-label">Drops Completed</div>
+                    <div class="highlight-value">{{dropsCompleted}} of 7</div>
+                </div>
+                <div class="highlight-item">
+                    <div class="highlight-label">Current Streak</div>
+                    <div class="highlight-value">{{currentStreak}} day{{#if streakPlural}}s{{/if}}</div>
+                </div>
+                <div class="highlight-item">
+                    <div class="highlight-label">XP Earned</div>
+                    <div class="highlight-value">{{xpEarned}}</div>
+                </div>
+                <div class="highlight-item">
+                    <div class="highlight-label">Study Time</div>
+                    <div class="highlight-value">{{studyMinutes}} min</div>
+                </div>
+                <div class="highlight-item score-trend">
+                    <div class="highlight-label">Score Trend</div>
+                    <div class="highlight-value">{{scoreStart}} → {{scoreNow}} (+{{scoreDelta}})</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Skills Section -->
+        <div class="skills-section">
+            <div class="skills-card improved-skills">
+                <div class="skills-title improved-title">
+                    ✓ Improved
+                </div>
+                <ul class="skills-list">
+                    {{#each improvedSkills}}
+                    <li class="skill-item">{{this}}</li>
+                    {{/each}}
+                </ul>
+            </div>
+            <div class="skills-card focus-skills">
+                <div class="skills-title focus-title">
+                    🎯 Needs Focus
+                </div>
+                <ul class="skills-list">
+                    {{#each focusSkills}}
+                    <li class="skill-item">{{this}}</li>
+                    {{/each}}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Next Week Plan -->
+        <div class="next-week-section">
+            <div class="next-week-title">{{#if isSATWeek}}Final Week Game Plan{{else}}Next Week Plan{{/if}}</div>
+            {{#if isSATWeek}}
+            <div class="plan-item">
+                <div class="plan-day">Mon-Tue:</div>
+                <div class="plan-task">Light review of strongest areas</div>
+            </div>
+            <div class="plan-item">
+                <div class="plan-day">Wed-Thu:</div>
+                <div class="plan-task">Practice timing with full sections</div>
+            </div>
+            <div class="plan-item">
+                <div class="plan-day">Fri:</div>
+                <div class="plan-task">Rest day - no heavy studying</div>
+            </div>
+            <div class="plan-item">
+                <div class="plan-day">Sat:</div>
+                <div class="plan-task">CRUSH THE SAT! 🚀</div>
+            </div>
+            {{else}}
+            <div class="plan-item">
+                <div class="plan-day">Mon-Wed:</div>
+                <div class="plan-task">{{planMonWed}}</div>
+            </div>
+            <div class="plan-item">
+                <div class="plan-day">Thu:</div>
+                <div class="plan-task">{{planThu}}</div>
+            </div>
+            <div class="plan-item">
+                <div class="plan-day">Fri:</div>
+                <div class="plan-task">{{planFri}}</div>
+            </div>
+            <div class="plan-note">
+                Daily Drops arrive at 7 AM. Aim for 5 of 7 days.
+            </div>
+            {{/if}}
+        </div>
+
+        <!-- SAT Tip Section -->
+        <div class="tip-section">
+            <div class="tip-title">
+                🎯 SAT Tip of the Week
+            </div>
+            <div class="tip-content">{{satTip}}</div>
+        </div>
+
+        <!-- CTA Section (conditional) -->
+        {{#if showCTA}}
+        <div class="cta-section">
+            <div class="cta-text">{{ctaText}}</div>
+            <a href="{{upgradeUrl}}" class="cta-button">{{ctaButton}}</a>
+        </div>
+        {{/if}}
+
+        <!-- Closing -->
+        <div class="closing">
+            <div class="closing-message">{{closingMessage}}</div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div>
+                Need help? Contact us at <a href="mailto:{{supportEmail}}">{{supportEmail}}</a>
+            </div>
+            <div class="footer-links">
+                <a href="{{preferencesUrl}}">Email Preferences</a>
+                <a href="{{unsubscribeUrl}}">Unsubscribe</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

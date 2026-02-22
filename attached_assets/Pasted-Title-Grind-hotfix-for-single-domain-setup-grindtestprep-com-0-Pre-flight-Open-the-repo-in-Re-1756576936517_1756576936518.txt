@@ -1,0 +1,109 @@
+Title: Grind hotfix for single-domain setup (grindtestprep.com)
+	0.	Pre-flight
+• Open the repo in Replit
+• Node 20, pnpm installed
+• pnpm install
+	1.	Environment variables
+• .env.example → replace or add:
+VITE_MAIN_ORIGIN=https://grindtestprep.com
+VITE_APP_ORIGIN=https://app.grindtestprep.com
+VITE_API_ORIGIN=https://app.grindtestprep.com
+EMAIL_FROM=info@grindtestprep.com
+• Replit Secrets → set the same keys
+• Remove any VITE_* or FRONTEND_URL pointing to thegrindprep.com
+	2.	Client domain handling
+• client/src/lib/constants.ts (create if missing)
+export const MAIN_ORIGIN = import.meta.env.VITE_MAIN_ORIGIN ?? ‘https://grindtestprep.com’;
+export const APP_ORIGIN  = import.meta.env.VITE_APP_ORIGIN  ?? ‘https://app.grindtestprep.com’;
+export const API_ORIGIN  = import.meta.env.VITE_API_ORIGIN  ?? APP_ORIGIN;
+
+• client/src/lib/subdomainDetection.ts → stop inferring from hostname; use constants
+import { MAIN_ORIGIN, APP_ORIGIN } from ‘./constants’;
+export function getSubdomainConfig() {
+return {
+isAppSubdomain: location.origin === APP_ORIGIN,
+isMainDomain: location.origin === MAIN_ORIGIN,
+currentHostname: window.location.hostname,
+appDomain: new URL(APP_ORIGIN).host,
+mainDomain: new URL(MAIN_ORIGIN).host,
+};
+}
+
+• client/src/lib/queryClient.ts → build absolute URLs against API_ORIGIN
+import { API_ORIGIN } from ‘./constants’;
+const res = await fetch(API_ORIGIN + url, { headers, credentials: ‘include’ });
+	3.	Kill weak client cookie usage
+• Remove any set of grind_session_token on the client
+Files to check: client/src/pages/success.tsx, client/src/lib/authManager.ts
+• Keep in-memory access token and the HttpOnly refresh cookie flow only
+	4.	Email service consolidation
+• Delete server/emailService.ts
+• Keep server/services/emailService.ts only
+• Update imports: from ‘./emailService’ → ‘./services/emailService’
+Quick check: ripgrep
+rg “from ‘./emailService’|from "./emailService"” -n server
+	5.	CORS allow list (single domain)
+• server/index.ts → strict list and regex for grindtestprep.com only
+
+const allowedOrigins = process.env.NODE_ENV === ‘production’
+? [
+‘https://grindtestprep.com’,
+‘https://www.grindtestprep.com’,
+‘https://app.grindtestprep.com’,
+]
+: [‘http://localhost:5173’, ‘http://127.0.0.1:5173’];
+
+app.use(cors({
+origin: (origin, cb) => {
+if (!origin) return cb(null, true);
+try {
+const host = new URL(origin).host;
+const ok = allowedOrigins.includes(origin) || /(^|.)grindtestprep.com$/i.test(host);
+return cb(ok ? null : new Error(Origin ${origin} not allowed by CORS), ok);
+} catch {
+return cb(new Error(‘Invalid Origin header’), false);
+}
+},
+credentials: true,
+methods: [‘GET’,‘POST’,‘PUT’,‘DELETE’,‘OPTIONS’],
+allowedHeaders: [‘Content-Type’,‘Authorization’,‘X-Requested-With’],
+optionsSuccessStatus: 200
+}));
+
+• Remove any .thegrindprep.com logic
+	6.	Cookies and session
+• Wherever cookies are set, ensure domain is .grindtestprep.com in production, secure true, sameSite ‘lax’ unless you truly need cross-site, then ‘none’
+• Remove any auth branch that reads a grind_session_token cookie on the server (server/middleware/authMiddleware.ts). Rely on Authorization Bearer for access and an HttpOnly refresh cookie
+	7.	Health checks
+• server/middleware/healthChecks.ts → replace raw SQL with Drizzle sql
+import { sql } from ‘drizzle-orm’;
+await db.execute(sqlselect 1);
+• Add a simple liveness endpoint that never touches external deps
+app.get(’/healthz’, (_req, res) => res.status(200).send(‘ok’));
+	8.	CSP
+• server/index.ts Helmet config → do not allow http: or replit.com in production
+• Keep a lean set
+scriptSrc: [”‘self’”, “https://js.stripe.com”, “blob:”, “data:”]
+connectSrc: [”‘self’”, “https:”, “wss:”]
+imgSrc: [”‘self’”, “data:”, “https:”]
+frameSrc: [”‘self’”, “https://js.stripe.com”]
+• Only add Google sources if actually used
+	9.	Stripe return URLs
+• server/routes/stripePortalRoutes.ts and any checkout handlers:
+Ensure return_url, success_url, cancel_url all resolve to APP_ORIGIN (https://app.grindtestprep.com). Do not point anything at thegrindprep.com
+	10.	Grep and purge wrong domain and sender
+• Run searches and fix
+rg -n “thegrindprep.com|thegrindprep” .
+rg -n “hello@grindtestprep.com” .
+• Replace with grindtestprep.com and info@grindtestprep.com only
+	11.	Deploy hygiene on Replit
+• Ensure build does not generate source maps in production
+• Cache node_modules and Vite cache
+• Pre-render static marketing pages under the main domain; app pages stay dynamic under app.grindtestprep.com
+	12.	Smoke test
+• From a fresh browser profile:
+Sign up with email → receive magic link → link target must be app.grindtestprep.com
+• After redemption verify:
+Access token present in memory, refresh cookie present as HttpOnly, domain .grindtestprep.com
+• API calls originate to API_ORIGIN and succeed with credentials include
+• Logout clears tokens and cookies, login again via resend link

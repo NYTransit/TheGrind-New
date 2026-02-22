@@ -1,0 +1,37 @@
+Replit-focused, specific recommendations
+	1.	Trim any leftover auth noise to keep it simple
+Files: server/routes.ts, client/src/pages/auth/signup.tsx
+• Remove unused access_token in the signup success payload. You’re setting a session and not using that token on the client, so returning it is confusing.
+• Keep the verification link email async; don’t await it in the request path.
+
+	3.	Tighten error copy for existing accounts (avoid bounce)
+File: server/routes.ts (/api/auth/signup)
+• On duplicate email, the handler returns a validation error suggesting “Please sign in instead.” Make sure the client catches that and routes to /auth/signin with a toast.
+File: client/src/pages/auth/signin.tsx
+• Confirm “Send me a sign-in link” posts to /api/auth/signin and shows a neutral success message that doesn’t leak user existence.
+	4.	Confirm cookie + CORS work on Replit and your domains
+Files: server/routes.ts, client/src/lib/queryClient.ts
+• In prod, cookie domain is .grindtestprep.com. For Replit previews/dev, leave domain undefined.
+• Ensure CORS is allowing credentials and exact origins you use (Replit preview URL + prod).
+• Client already uses credentials: “include” — keep that.
+	5.	Keep the session path the source of truth during the first visit
+Files: server/routes.ts, server/auth.ts
+• Your ensureTestUser rejects unauthenticated calls — good. Make sure /api/baseline/, /api/dailydrop/, etc. do not additionally require “verified” flags.
+• You already removed temporary/demo session creation in ensureTestUser; keep it that way.
+	6.	Eight-hour magic link TTL confirmed — keep it; add resend entry point
+Files: server/routes.ts (signup + signin), client/src/pages/baseline.tsx
+• You generate and store the token with an 8-hour TTL and email it in the welcome. That’s aligned.
+• Optional, low-lift UX: add a small “Need to use another device? Email me a sign-in link” link on Baseline that calls POST /api/auth/signin with the current email.
+	7.	Analytics you’ll actually use to judge success
+Files: client/src/pages/auth/signup.tsx
+• You already track signup_started and signup_submitted; keep those.
+• Add baseline_started (you already navigate; just confirm event fires) and magic_link_sent / magic_link_clicked in server logs or a lightweight analytics endpoint.
+• KPI to watch: percent reaching baseline_started within 10 seconds of submit.
+	8.	Deliverability guardrails (so the first real email lands)
+Files: server/emailService.ts (and .env)
+• Keep the welcome email short, branding clear, and include List-Unsubscribe.
+• Disable click-tracking on magic links (you already set disableUrlClick with Brevo imitation; keep that pattern to avoid URL wrapping).
+	9.	Abuse controls without adding friction
+Files: server/middleware/rateLimiter.ts, server/routes.ts
+• Keep rate limits on /api/auth/signup and /api/auth/signin.
+• Maintain a disposable-domain denylist server-side (already implied by validation; confirm it’s active).

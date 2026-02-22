@@ -1,0 +1,121 @@
+SAT Q&A auto‑validator with Tier 3 settings
+
+Goal
+Compare our stored correct answer to an OpenAI answer. If mismatch, flag and exclude. If match, keep.
+
+Input format
+Each item has: id, subject, topic, difficulty, stem, choices.A, choices.B, choices.C, choices.D, correct_letter, explanation (optional).
+Source file can be CSV or JSONL.
+
+OpenAI model
+gpt-4o-mini. Temperature 0.0. Max output 120 tokens. JSON only.
+
+Tier 3 rate settings
+Use your org’s Limits page numbers. Create config/limits.json and paste exact Tier 3 RPM and TPM per model.
+
+Example limits.json (replace the numbers with your Tier 3 values)
+{
+“gpt-4o-mini”: { “RPM”: 600, “TPM”: 900000 }
+}
+
+Runtime throttling
+	•	max_concurrency = floor(RPM * 0.9)
+	•	tokens_per_min_budget = floor(TPM * 0.9)
+	•	avg_output_tokens = 60
+	•	estimate avg_input_tokens from stem + choices length
+	•	per minute batch_size = min(
+floor(RPM * 0.9),
+floor(tokens_per_min_budget / (avg_input_tokens + avg_output_tokens))
+)
+	•	If 429, exponential backoff with jitter, then resume.
+
+Project layout
+/data/questions.jsonl     or /data/questions.csv
+/config/limits.json
+/out/good_items.jsonl
+/out/bad_items.jsonl
+/out/summary.txt
+/out/bad_items_review.csv
+/out/progress.json
+/logs/validator.log
+
+Validator flow
+	1.	Load limits.json. Load dataset. Detect format by extension.
+	2.	For each question, build a strict JSON prompt.
+	3.	Call OpenAI once. If confidence < 0.8, call two more times. Majority vote on answer. Average confidence across votes.
+	4.	Compare model_answer to correct_letter.
+	5.	Decide action:
+	•	model_answer == correct_letter and majority vote holds → keep
+	•	anything else → exclude
+	6.	Append record to good_items or bad_items.
+	7.	Update rolling RPM and TPM counters and sleep as needed to stay under Tier 3 limits.
+	8.	On crash, write /out/progress.json and exit cleanly.
+
+Prompt design
+
+System
+You validate SAT multiple choice items. Pick exactly one letter A, B, C, or D. Return strict JSON only with keys answer, confidence, reason. Confidence is a number from 0 to 1.
+
+User
+I am a student taking the digital SAT.
+Question:
+{{stem}}
+
+Answer choices:
+A) {{choices.A}}
+B) {{choices.B}}
+C) {{choices.C}}
+D) {{choices.D}}
+
+Return only:
+{“answer”:”<A|B|C|D>”,“confidence”:0.00,“reason”:””}
+
+Parsing and retries
+	•	Parse JSON. If not valid or answer not in A-D, retry up to 2 times.
+	•	If still invalid, mark exclude with reason “invalid JSON”.
+	•	If model gives multiple letters or “cannot determine”, exclude with reason “ambiguous”.
+
+Heuristic prechecks before any API call
+	•	Duplicate choice texts → exclude with reason “duplicate choices”.
+	•	Stem contains “NOT” but choices lack clear negation markers → exclude “negation risk”.
+	•	“All of the above” or “None of the above” → exclude “AOA pattern”.
+
+Postchecks
+	•	If explanation exists and contradicts stored correct_letter using simple keyword rules, exclude “explanation mismatch”.
+
+Outputs per item
+id, model_answer, model_confidence, agree (true|false), action (keep|exclude), reason, tokens_in, tokens_out, latency_ms.
+
+Summary report
+	•	Totals: processed, kept, excluded, agreement rate.
+	•	Breakdown by subject, topic, difficulty.
+	•	Top exclusion reasons.
+	•	Estimated token spend.
+
+Run modes
+	•	Dry run: validate without writing good_items or bad_items. Print summary.
+	•	Commit run: writes all outputs.
+	•	Resume: continues from last processed id using /out/progress.json.
+
+CLI tasks in Replit
+	•	validate:dry            run 200 random items in dry mode
+	•	validate:all            full dataset in commit mode
+	•	validate:file     use a custom file
+	•	validate:sample      sample n items, commit mode
+	•	validate:resume         resume last run
+
+Operational guidance for Tier 3
+	•	Paste your actual Tier 3 RPM and TPM into limits.json. Numbers vary by org and model.
+	•	Start with 0.9 headroom. If no 429s for 2 minutes, allow the runner to lift to 0.95 automatically.
+	•	Cap max_concurrency to 64 even if RPM allows more, to avoid bursts that exceed TPM.
+	•	Cache by SHA256(stem+choices). Skip unchanged items on future runs.
+
+Acceptance criteria
+	•	Deterministic outputs for unchanged inputs.
+	•	No unhandled 429 or 5xx. Retries are logged with jitter.
+	•	bad_items_review.csv is ready for manual correction workflow.
+	•	good_items can be used directly by the app with no code change.
+
+Nice to have
+	•	Optional second model cross check for excluded items. If both small models disagree with our key, exclusion stands.
+	•	Nightly cron in Replit to run validate:all on new items and email summary.txt.

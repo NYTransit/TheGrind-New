@@ -1,0 +1,101 @@
+Here’s a Replit-ready spec for the pipeline you described. I’ll write it in plain, implementation-focused English so you can hand it to a developer or build it yourself step by step.
+
+⸻
+
+Goal
+	•	Export all existing English questions from your Grind app into a portable database (CSV/JSON/SQLite).
+	•	Import them into a new standalone Replit app (“Judge App”).
+	•	Judge + correct each question with GPT-5.
+	•	Export the cleaned/approved database.
+	•	Re-import into Grind, overwriting the old English questions table.
+
+⸻
+
+Phase 1 – Export from Grind
+	1.	Add export script inside Grind app repo.
+	2.	Script queries your current English question store.
+	3.	Output format = CSV or JSON. Each row must include at least:
+	•	question_id
+	•	passage_text
+	•	stem_text
+	•	choice_a/b/c/d
+	•	answer_key
+	•	why_correct
+	•	why_incorrect_b/c/d
+	•	domain (if tagged)
+	•	band (if tagged)
+	•	metadata (timestamps, source)
+
+⸻
+
+Phase 2 – Judge App (New Replit Project)
+
+Core flow: Import → Judge → Correct → Export
+
+1. Database (local inside Replit)
+	•	Use SQLite or Supabase Postgres.
+	•	Schema should extend your current structure with judge fields:
+	•	domain_predicted
+	•	band_predicted
+	•	quality_score (0–1)
+	•	ambiguity_flag
+	•	corrections (JSON object: updated answer/explanation if fixed)
+	•	status (approved | needs_regen | rejected)
+
+2. Importer
+	•	Upload CSV/JSON export.
+	•	Script parses rows and inserts into DB.
+
+3. Judge Pipeline
+	•	For each question:
+	1.	Build prompt with question text + answers + explanations.
+	2.	Call GPT-5 with structured output schema:
+
+{
+  "domain_predicted": "...",
+  "band_predicted": "...",
+  "quality_score": 0.0,
+  "ambiguity_flag": true/false,
+  "corrections": { "answer_key": "...", "why_correct": "...", "why_incorrect": [...] },
+  "status": "approved | needs_regen | rejected"
+}
+
+
+	3.	Store result in DB.
+
+4. Correction Step
+	•	If needs_regen, call GPT-5 again with a prompt like: “Rewrite this question to be unambiguous and correct while keeping the same domain and band.”
+	•	Store corrected version in corrections.
+
+5. Dashboard (optional)
+	•	FastAPI/Streamlit mini UI inside Replit to:
+	•	Filter by domain/band.
+	•	Approve/reject questions manually.
+	•	Export “approved only.”
+
+⸻
+
+Phase 3 – Export from Judge App
+	1.	Query DB for rows where status = approved.
+	2.	Flatten into CSV/JSON in the exact schema Grind expects.
+	3.	Save export file (english_questions_clean.csv).
+
+⸻
+
+Phase 4 – Re-import into Grind
+	1.	Add re-import script in Grind repo.
+	2.	Script drops/replaces old English table.
+	3.	Bulk insert cleaned CSV/JSON.
+	4.	Verify record counts match expected.
+
+⸻
+
+Key Notes
+	•	Isolation: Judge App stays completely separate from Grind until export.
+	•	Safety: Always keep original export backed up in case of QA mistakes.
+	•	Scalability: Use Batch API for judging large sets.
+	•	Validation: Write a schema validator (Python jsonschema) to reject malformed outputs.
+
+⸻
+
+Do you want me to also draft the exact SQLite/Postgres schema for the Judge App (so you can just paste it into Supabase or a local DB)?

@@ -1,0 +1,246 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* New Grind Brand Color System (WCAG AA) */
+  --primary-blue: #1F4FFF;
+  --cta-orange: #FF6A00;
+  --cta-orange-hover: #E85F00;
+  --cta-orange-pressed: #CC5300;
+  --success-green: #10B981;
+  --xp-gold: #F59E0B;
+  --streak-red: #EF4444;
+  --text-primary: #0F172A;
+  --text-muted: #475569;
+  --card-background: #FFFFFF;
+  --page-background: #1F4FFF;
+  --border-dividers: #E2E8F0;
+  --focus-ring: #1F4FFF;
+  --drop-card-bg: #EEF2FF;
+  --blue-badge-bg: #E0E7FF;
+  
+  /* Shadcn compatibility */
+  --background: hsl(210 40% 98%);
+  --foreground: hsl(222.2 84% 4.9%);
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(222.2 84% 4.9%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(222.2 84% 4.9%);
+  --primary: hsl(221.2 83.2% 53.3%);
+  --primary-foreground: hsl(210 40% 98%);
+  --secondary: hsl(24 100% 50%);
+  --secondary-foreground: hsl(222.2 84% 4.9%);
+  --muted: hsl(210 40% 96%);
+  --muted-foreground: hsl(215.4 16.3% 46.9%);
+  --accent: hsl(210 40% 96%);
+  --accent-foreground: hsl(222.2 84% 4.9%);
+  --destructive: hsl(0 84.2% 60.2%);
+  --destructive-foreground: hsl(210 40% 98%);
+  --border: hsl(214.3 31.8% 91.4%);
+  --input: hsl(214.3 31.8% 91.4%);
+  --ring: hsl(221.2 83.2% 53.3%);
+  
+  /* Typography */
+  --font-sans: Inter, system-ui, -apple-system, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: Menlo, monospace;
+  
+  /* Spacing & Borders */
+  --radius: 16px;
+  --card-radius: 16px;
+  --button-radius: 20px;
+  --chip-radius: 12px;
+  --spacing-unit: 8px;
+  
+  /* Shadows */
+  --card-shadow: 0 6px 24px rgba(2, 6, 23, 0.08);
+  --button-hover-shadow: 0 8px 28px rgba(2, 6, 23, 0.12);
+}
+
+.dark {
+  --background: hsl(0 0% 0%);
+  --foreground: hsl(200 6.6667% 91.1765%);
+  --card: hsl(228 9.8039% 10%);
+  --card-foreground: hsl(0 0% 85.0980%);
+  --popover: hsl(0 0% 0%);
+  --popover-foreground: hsl(200 6.6667% 91.1765%);
+  --primary: hsl(203.7736 87.6033% 52.5490%);
+  --primary-foreground: hsl(0 0% 100%);
+  --secondary: hsl(195.0000 15.3846% 94.9020%);
+  --secondary-foreground: hsl(210 25% 7.8431%);
+  --muted: hsl(0 0% 9.4118%);
+  --muted-foreground: hsl(210 3.3898% 46.2745%);
+  --accent: hsl(205.7143 70% 7.8431%);
+  --accent-foreground: hsl(203.7736 87.6033% 52.5490%);
+  --destructive: hsl(356.3033 90.5579% 54.3137%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --border: hsl(210 5.2632% 14.9020%);
+  --input: hsl(207.6923 27.6596% 18.4314%);
+  --ring: hsl(202.8169 89.1213% 53.1373%);
+  --chart-1: hsl(203.8863 88.2845% 53.1373%);
+  --chart-2: hsl(159.7826 100% 36.0784%);
+  --chart-3: hsl(42.0290 92.8251% 56.2745%);
+  --chart-4: hsl(147.1429 78.5047% 41.9608%);
+  --chart-5: hsl(341.4894 75.2000% 50.9804%);
+  --sidebar: hsl(228 9.8039% 10%);
+  --sidebar-foreground: hsl(0 0% 85.0980%);
+  --sidebar-primary: hsl(202.8169 89.1213% 53.1373%);
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-accent: hsl(205.7143 70% 7.8431%);
+  --sidebar-accent-foreground: hsl(203.7736 87.6033% 52.5490%);
+  --sidebar-border: hsl(205.7143 15.7895% 26.0784%);
+  --sidebar-ring: hsl(202.8169 89.1213% 53.1373%);
+  --font-sans: Open Sans, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: Menlo, monospace;
+  --radius: 1.3rem;
+  --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
+  --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
+  --shadow-sm: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
+  --shadow: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
+  --shadow-md: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 2px 4px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
+  --shadow-lg: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 4px 6px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
+  --shadow-xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 8px 10px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
+  --shadow-2xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased;
+    background-color: var(--page-background);
+    color: var(--text-primary);
+  }
+}
+
+@layer components {
+  /* Chip Components */
+  .chip {
+    @apply inline-flex items-center gap-2 px-4 py-3 rounded-[12px] text-white font-medium text-sm;
+  }
+  
+  .chip-xp {
+    background-color: var(--xp-gold);
+  }
+  
+  .chip-streak {
+    background-color: var(--streak-red);
+  }
+  
+  /* Button Components */
+  .btn-primary {
+    @apply bg-[var(--primary-blue)] text-white px-7 py-3 rounded-[20px] font-semibold text-base transition-all duration-75 flex items-center justify-center;
+    height: 48px;
+  }
+  
+  .btn-primary:hover {
+    box-shadow: var(--button-hover-shadow);
+    transform: scale(1.02);
+  }
+  
+  .btn-primary:focus {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  
+  .btn-cta {
+    @apply text-white px-7 py-3 rounded-[20px] font-semibold text-base transition-all duration-75 flex items-center justify-center;
+    background-color: var(--cta-orange);
+    height: 48px;
+  }
+  
+  .btn-cta:hover {
+    background-color: var(--cta-orange-hover);
+    box-shadow: var(--button-hover-shadow);
+    transform: scale(1.02);
+  }
+  
+  .btn-cta:active {
+    background-color: var(--cta-orange-pressed);
+  }
+  
+  .btn-cta:focus {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  
+  /* Card Components */
+  .card-grind {
+    background-color: var(--card-background);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+    padding: 24px;
+  }
+  
+  .card-drop {
+    background-color: var(--drop-card-bg);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+    padding: 24px;
+  }
+  
+  /* Badge Components */
+  .badge-score {
+    @apply inline-flex items-center px-3 py-1 rounded-[12px] text-white font-medium text-sm;
+    background-color: var(--primary-blue);
+  }
+  
+  .badge-new {
+    @apply inline-flex items-center px-2 py-1 rounded text-xs font-medium;
+    background-color: var(--blue-badge-bg);
+    color: var(--primary-blue);
+  }
+  
+  /* Typography */
+  .heading-1 {
+    @apply text-[22px] font-bold;
+    color: var(--text-primary);
+  }
+  
+  .heading-2 {
+    @apply text-lg font-bold;
+    color: var(--primary-blue);
+  }
+  
+  .body-text {
+    @apply text-[15px] font-normal;
+    color: var(--text-muted);
+  }
+  
+  .body-label {
+    @apply text-[15px] font-medium;
+    color: var(--text-primary);
+  }
+}
+
+/* Custom animations */
+@keyframes flash {
+  0%, 100% { 
+    opacity: 1; 
+    transform: scale(1);
+  }
+  50% { 
+    opacity: 0.8; 
+    transform: scale(1.02);
+  }
+}
+
+/* Confetti animation */
+@keyframes confetti {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}

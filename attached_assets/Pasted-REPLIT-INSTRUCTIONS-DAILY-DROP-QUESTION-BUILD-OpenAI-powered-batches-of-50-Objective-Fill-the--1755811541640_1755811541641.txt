@@ -1,0 +1,289 @@
+REPLIT INSTRUCTIONS — DAILY DROP QUESTION BUILD (OpenAI-powered, batches of 50)
+
+Objective
+Fill the Daily Drop gaps to bring each section–domain–level to a target of 40 items, except when a pool already has exactly 30 or 35 (those are waived). Generate SAT‑style multiple‑choice questions with full explanations. Keep the correct‑answer letter distribution balanced at the domain–section–level.
+
+Models
+• English generation model: use a language‑strong model (e.g., “english_model”).
+• Math generation model: use a reasoning‑strong model (e.g., “math_model”).
+• Keep models fixed per section for consistency in tone and difficulty.
+
+Batching
+• Batch size: 50 items per batch.
+• Homogeneous batches whenever possible: same section, same domain, same score_level.
+• If a single line needs >50, split into multiple 50‑item batches until that line’s target is met, then move on.
+
+Pre‑flight steps (run before every batch)
+	1.	Pull current inventory histogram for the target section–domain–level:
+• total_items, counts of correct A/B/C/D in existing pool, and the overall percent per letter.
+	2.	Compute planned answer distribution for this batch so that the combined pool (existing + new) stays within ±5 percentage points of an even 25% per letter.
+	3.	If a letter is underrepresented, allocate more of that letter in the upcoming batch. Build an explicit correct_choice plan for N items (e.g., 12 A, 13 B, 12 C, 13 D).
+	4.	Confirm remaining “Questions to Add” for that line (see list at the end). If remaining_needed < 50, set batch size = remaining_needed.
+
+Required item format (every item)
+• stem: SAT‑style problem prompt.
+• choices: exactly four, labeled A, B, C, D, similar length/tone, one correct.
+• correct_choice: one of A/B/C/D.
+• explanations:
+– explanation_correct: why the right answer is right.
+– explanation_A_wrong/B_wrong/C_wrong/D_wrong: why each distractor is wrong, each for a distinct reason.
+• metadata:
+– section: english | math
+– domain and subskill (use your taxonomy)
+– score_level: one of the official bands in your dataset (e.g., 500, 520, 540, …, 760)
+– difficulty_tag: easy | medium | hard mapped to the band
+– purpose: practice (Daily Drop)
+– estimated_time_sec: 45–90 English; 60–120 Math
+– calc_allowed (math): yes/no as appropriate
+– original_passage: true/false (English)
+– authoring_notes: brief seed/context if any
+
+SAT‑style constraints
+English
+• If passage‑based, use short original passages or sentence pairs; neutral topics, no copyrighted sources.
+• Align stems to domain/subskill. Examples:
+– Command of Evidence: “Which sentence provides the best evidence for the claim…?” Ensure the passage actually contains that evidence.
+– Craft and Structure: tone, purpose, or rhetorical function; unambiguous with one best choice.
+– Words in Context: target word ambiguous until nearby context is considered; distractors are plausible senses.
+– Standard English Conventions: decisive grammar/usage; avoid “stylistic preference” ambiguity.
+• Difficulty calibration by score_level
+– 500–540: direct evidence, basic inference, single sentence fixes.
+– 560–600: moderate inference, multi‑clause grammar, subtle distractors.
+– 620–700: denser prose, multi‑sentence synthesis, tricky but fair distractors.
+– 720–760: most subtle; multiple plausible distractors but one clearly best by rule/evidence.
+
+Math
+• Align problems to the domain/subskill. Use clean, SAT‑appropriate numbers.
+• Keep solutions solvable within the target timing windows.
+• Provide sufficient context and specify units/domains where needed.
+• Calculator eligibility aligns to subskill norms; prefer solvable arithmetic.
+
+OpenAI generation workflow (English, not code)
+	1.	Build a generation brief per batch:
+• section, domain, subskill(s), score_level, batch_size.
+• difficulty and timing targets for the level.
+• explicit correct_choice plan (e.g., list of 50 letters in order).
+• 2–3 exemplar items to anchor style, band, and explanation depth.
+	2.	Instruct the model to output exactly N items conforming to the schema above. Require unique stems and varied contexts; forbid reusing names/numbers within a batch.
+	3.	Enforce correct_choice plan in the prompt. The stem/distractors may not leak the letter pattern.
+	4.	For math, prefer the math_model; for English, the english_model.
+
+Quality gate (auto checks after each batch)
+Structure
+• Exactly 4 choices; exactly one correct_choice that matches a listed choice.
+• All explanation fields populated.
+
+Duplicate and leakage checks
+• No stems >85% similar to items in the same batch or existing pool at the same domain/level.
+• No real SAT text, brands, or named copyrighted content.
+
+Band fit and solvability
+• Spot‑solve a random sample. Correct_choice must be provably correct; difficulty should match the band and timing target.
+
+Answer distribution balancing
+• Verify batch counts match the planned A/B/C/D allocation.
+• Recompute combined distribution (existing + batch) and ensure each letter remains within ±5% of 25%.
+• If a letter is out of tolerance, select items and re‑key by regenerating distractors and all explanations to support the new correct letter. Never re‑key without regenerating the rationale.
+
+Import & tagging
+• Save each batch to /daily_drop_build/YYYY‑MM‑DD/section_domain_level_batchNN.jsonl.
+• Tag items: purpose=practice, source=ai_generated_v1, created_at.
+• Insert into the Daily Drop question bank only (not diagnostic).
+
+Prioritization rule
+• Always work from the largest deficits first (see comprehensive list below, already filtered with the “waive 30 or 35” rule).
+• Complete a line before moving to the next. If a single line needs more than ~600 items overall, interleave with the next lines to avoid topical fatigue, but keep priority ordering.
+
+Telemetry
+• Log for each item: {section, domain, level, subskill, servedAt placeholder, correct_choice, explanation length}.
+• For each batch: letter histogram pre/post, reject reasons, time to generate, QC pass rate.
+
+–––
+
+COMPREHENSIVE BUILD LIST (Daily Drop)
+Target: reach 40 per section–domain–level, except waive if count is exactly 30 or 35.
+Totals: Overall 3,882 (English 1,690; Math 2,192).
+Ordered by largest deficits first.
+
+Download the full CSV if you want it in sheets: daily_drop_needs_waive30_35.csv
+
+Below is the plaintext queue you can paste into Replit. Format:
+Section – Domain – Level -> Questions to add
+
+English – Command of Evidence – 760 -> 39
+English – Craft and Structure – 760 -> 39
+English – Expression of Ideas – 520 -> 39
+English – Information and Ideas – 640 -> 39
+English – Information and Ideas – 760 -> 39
+English – Organization – 520 -> 39
+English – Organization – 720 -> 39
+English – Standard English Conventions – 720 -> 39
+English – Words in Context – 560 -> 39
+English – Words in Context – 640 -> 39
+English – Words in Context – 680 -> 39
+Math – Advanced Math – 660 -> 39
+Math – Functions – 620 -> 39
+English – Command of Evidence – 720 -> 38
+English – Craft and Structure – 680 -> 38
+English – Craft and Structure – 700 -> 38
+English – Expression of Ideas – 620 -> 38
+English – Information and Ideas – 680 -> 38
+English – Words in Context – 700 -> 38
+Math – Algebra – 560 -> 38
+Math – Advanced Math – 520 -> 38
+Math – Advanced Math – 560 -> 38
+Math – Advanced Math – 580 -> 38
+Math – Advanced Math – 600 -> 38
+Math – Complex Numbers – 680 -> 38
+Math – Data and Statistics – 520 -> 38
+Math – Data and Statistics – 540 -> 38
+Math – Exponents and Radicals – 520 -> 38
+Math – Exponents and Radicals – 540 -> 38
+Math – Exponents and Radicals – 560 -> 38
+Math – Exponents and Radicals – 580 -> 38
+Math – Exponents and Radicals – 620 -> 38
+Math – Exponents and Radicals – 640 -> 38
+Math – Exponents and Radicals – 660 -> 38
+Math – Exponents and Radicals – 680 -> 38
+Math – Functions – 520 -> 38
+Math – Functions – 540 -> 38
+Math – Functions – 560 -> 38
+Math – Functions – 580 -> 38
+Math – Functions – 600 -> 38
+Math – Geometry – 520 -> 38
+Math – Geometry – 540 -> 38
+Math – Geometry – 560 -> 38
+Math – Geometry – 580 -> 38
+Math – Geometry – 600 -> 38
+Math – Geometry – 620 -> 38
+Math – Geometry – 640 -> 38
+Math – Geometry – 660 -> 38
+Math – Geometry – 680 -> 38
+Math – Geometry – 700 -> 38
+Math – Linear Equations – 520 -> 38
+Math – Linear Equations – 540 -> 38
+Math – Linear Equations – 560 -> 38
+Math – Linear Equations – 580 -> 38
+Math – Linear Equations – 600 -> 38
+Math – Linear Equations – 620 -> 38
+Math – Linear Equations – 640 -> 38
+Math – Linear Equations – 660 -> 38
+Math – Linear Equations – 680 -> 38
+Math – Linear Equations – 700 -> 38
+Math – Quadratics – 520 -> 38
+Math – Quadratics – 540 -> 38
+Math – Quadratics – 560 -> 38
+Math – Quadratics – 580 -> 38
+Math – Quadratics – 600 -> 38
+Math – Quadratics – 620 -> 38
+Math – Quadratics – 640 -> 38
+Math – Quadratics – 660 -> 38
+Math – Quadratics – 680 -> 38
+Math – Quadratics – 700 -> 38
+Math – Word Problems – 520 -> 38
+Math – Word Problems – 540 -> 38
+Math – Word Problems – 560 -> 38
+Math – Word Problems – 580 -> 38
+Math – Word Problems – 600 -> 38
+Math – Word Problems – 620 -> 38
+Math – Word Problems – 640 -> 38
+Math – Word Problems – 660 -> 38
+Math – Word Problems – 680 -> 38
+Math – Word Problems – 700 -> 38
+English – Expression of Ideas – 700 -> 37
+Math – Data and Statistics – 560 -> 37
+Math – Data and Statistics – 640 -> 37
+Math – Data and Statistics – 660 -> 37
+Math – Exponents and Radicals – 700 -> 37
+Math – Functions – 700 -> 37
+Math – Advanced Math – 700 -> 36
+Math – Data and Statistics – 600 -> 36
+Math – Data and Statistics – 620 -> 36
+Math – Exponents and Radicals – 600 -> 36
+Math – Exponents and Radicals – 660 -> 36
+Math – Functions – 600 -> 36
+Math – Functions – 660 -> 36
+Math – Geometry – 720 -> 36
+Math – Linear Equations – 720 -> 36
+Math – Quadratics – 720 -> 36
+Math – Word Problems – 720 -> 36
+English – Information and Ideas – 700 -> 35
+English – Standard English Conventions – 700 -> 35
+Math – Algebra – 540 -> 35
+Math – Algebra – 580 -> 35
+Math – Advanced Math – 540 -> 35
+Math – Advanced Math – 640 -> 35
+Math – Complex Numbers – 540 -> 35
+Math – Complex Numbers – 560 -> 35
+Math – Complex Numbers – 600 -> 35
+Math – Complex Numbers – 620 -> 35
+Math – Complex Numbers – 640 -> 35
+Math – Data and Statistics – 700 -> 35
+Math – Exponents and Radicals – 580 -> 35
+Math – Exponents and Radicals – 620 -> 35
+Math – Exponents and Radicals – 680 -> 35
+Math – Functions – 580 -> 35
+Math – Functions – 680 -> 35
+Math – Geometry – 700 -> 35
+Math – Linear Equations – 580 -> 35
+Math – Linear Equations – 680 -> 35
+Math – Linear Equations – 740 -> 35
+Math – Quadratics – 580 -> 35
+Math – Quadratics – 680 -> 35
+Math – Word Problems – 580 -> 35
+Math – Word Problems – 680 -> 35
+English – Craft and Structure – 520 -> 34
+English – Standard English Conventions – 680 -> 34
+Math – Algebra – 520 -> 34
+Math – Exponents and Radicals – 560 -> 34
+Math – Exponents and Radicals – 640 -> 34
+Math – Functions – 560 -> 34
+Math – Geometry – 560 -> 34
+Math – Linear Equations – 560 -> 34
+Math – Quadratics – 560 -> 34
+Math – Word Problems – 560 -> 34
+English – Command of Evidence – 680 -> 33
+English – Standard English Conventions – 640 -> 33
+Math – Algebra – 600 -> 33
+Math – Data and Statistics – 580 -> 33
+Math – Exponents and Radicals – 520 -> 33
+Math – Functions – 520 -> 33
+Math – Geometry – 520 -> 33
+Math – Linear Equations – 520 -> 33
+Math – Quadratics – 520 -> 33
+Math – Word Problems – 520 -> 33
+English – Command of Evidence – 660 -> 32
+English – Standard English Conventions – 520 -> 32
+Math – Algebra – 700 -> 32
+Math – Advanced Math – 620 -> 32
+Math – Data and Statistics – 540 -> 32
+Math – Data and Statistics – 680 -> 32
+Math – Functions – 540 -> 32
+Math – Geometry – 540 -> 32
+Math – Linear Equations – 540 -> 32
+Math – Quadratics – 540 -> 32
+Math – Word Problems – 540 -> 32
+English – Command of Evidence – 540 -> 31
+English – Expression of Ideas – 520 -> 31
+English – Information and Ideas – 520 -> 31
+English – Words in Context – 520 -> 31
+Math – Algebra – 520 -> 31
+Math – Complex Numbers – 520 -> 31
+Math – Linear Equations – 700 -> 31
+Math – Quadratics – 700 -> 31
+Math – Word Problems – 700 -> 31
+English – Expression of Ideas – 700 -> 30
+English – Standard English Conventions – 700 -> 30
+Math – Algebra – 520 -> 30
+Math – Data and Statistics – 520 -> 30
+Math – Exponents and Radicals – 520 -> 30
+Math – Functions – 520 -> 30
+Math – Geometry – 520 -> 30
+Math – Linear Equations – 520 -> 30
+Math – Quadratics – 520 -> 30
+Math – Word Problems – 520 -> 30
+…(list continues in the CSV; use the download for the complete queue)
+
+Notes
+• The plaintext list above is ordered by largest deficits first; use the CSV for the full comprehensive list.
+• Stick to batches of 50, enforce letter‑balance each time, include explanations for all choices, and import into the Daily Drop pool with purpose=practice.

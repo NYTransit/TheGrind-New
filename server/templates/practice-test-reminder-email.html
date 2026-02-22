@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time for Full SAT Practice Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f8fafc;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .greeting {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .tagline {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        .why-section {
+            margin: 30px 20px;
+            padding: 25px;
+            background-color: #f1f5f9;
+            border-radius: 12px;
+            border-left: 4px solid #1e40af;
+        }
+        .why-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e40af;
+            margin-bottom: 15px;
+        }
+        .why-points {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .why-point {
+            margin-bottom: 12px;
+            padding: 12px;
+            background-color: white;
+            border-radius: 8px;
+            border-left: 3px solid #3b82f6;
+            font-size: 15px;
+            color: #374151;
+        }
+        .action-section {
+            margin: 30px 20px;
+            padding: 25px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .action-instruction {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+        .action-reminder {
+            font-size: 15px;
+            opacity: 0.9;
+            margin-bottom: 25px;
+        }
+        .primary-cta {
+            display: inline-block;
+            background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+            color: white;
+            padding: 18px 35px;
+            font-size: 18px;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: transform 0.2s;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .primary-cta:hover {
+            transform: translateY(-2px);
+        }
+        .magic-link-note {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 10px;
+        }
+        .confidence-section {
+            margin: 30px 20px;
+            padding: 25px;
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            color: white;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .confidence-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+        .confidence-text {
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+        .footer {
+            background-color: #1f2937;
+            color: #9ca3af;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+        }
+        .footer a {
+            color: #60a5fa;
+            text-decoration: none;
+        }
+        .footer a:hover {
+            text-decoration: underline;
+        }
+        .footer-links {
+            margin-top: 15px;
+        }
+        .footer-links a {
+            margin: 0 10px;
+        }
+        @media (max-width: 600px) {
+            .greeting {
+                font-size: 20px;
+            }
+            .primary-cta {
+                padding: 15px 25px;
+                font-size: 16px;
+            }
+            .action-instruction {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="greeting">Checkpoint time, {{firstName}}.</div>
+            <div class="tagline">You've been building skills with your Daily Drops. Now it's time to see how it all comes together.</div>
+        </div>
+
+        <!-- Why This Matters Section -->
+        <div class="why-section">
+            <div class="why-title">Why This Matters</div>
+            <ul class="why-points">
+                <li class="why-point">Daily Drops sharpen your focus and improve your weak spots.</li>
+                <li class="why-point">Diagnostics showed us where you started.</li>
+                <li class="why-point">But nothing replaces the feel of a full SAT test — pacing, endurance, and focus over the full exam window.</li>
+            </ul>
+        </div>
+
+        <!-- Action Section -->
+        <div class="action-section">
+            <div class="action-instruction">In the next couple of days, sign in and take your full-length SAT practice test.</div>
+            <div class="action-reminder">It's the best way to get comfortable with test-day conditions and see where your score stands today.</div>
+            <a href="{{practiceTestLink}}" class="primary-cta">Take Full Practice Test</a>
+            <div class="magic-link-note">Your link works for 8 hours.</div>
+        </div>
+
+        <!-- Confidence Section -->
+        <div class="confidence-section">
+            <div class="confidence-icon">🎯</div>
+            <div class="confidence-text">You've got the skills. Now it's about building test-day confidence. Take your practice SAT and get one step closer to your goal score.</div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div>
+                Need help? Contact us at <a href="mailto:{{supportEmail}}">{{supportEmail}}</a>
+            </div>
+            <div class="footer-links">
+                <a href="{{preferencesUrl}}">Email Preferences</a>
+                <a href="{{unsubscribeUrl}}">Unsubscribe</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

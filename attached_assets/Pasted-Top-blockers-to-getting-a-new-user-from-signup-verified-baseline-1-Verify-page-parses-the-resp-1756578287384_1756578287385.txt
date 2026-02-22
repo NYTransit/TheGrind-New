@@ -1,0 +1,58 @@
+Top blockers to getting a new user from signup → verified → baseline
+	1.	Verify page parses the response incorrectly (hard stop)
+• File: client/src/pages/auth/verify.tsx
+• What’s happening: verify.tsx calls apiRequest(…), which returns a Response object, but the code treats it like parsed JSON (uses data.user, data.access_token).
+• Effect: the access token never gets set, /api/auth/user fails, and users bounce back to /auth/signin instead of landing in the app/baseline.
+• Fix: after apiRequest, call await res.json() and then read response.data… (server wraps payload in successResponse). Either:
+– Update client to use const { data } = await res.json(), then use data.user and skip access_token checks, or
+– Update server to include access_token and expires_in in successResponse to match the current client expectation. Pick one and make both sides match.
+	2.	Mixed auth models on your APIs cause “logged out while logged in”
+• Files: server/routes.ts, server/middleware/bulletproofAuth.ts, server/middleware/authMiddleware.ts
+• What’s happening: /api/auth/user uses JWT (requireAuth), but /api/progress (and some others) require the legacy session (ensureTestUser). You do set a legacy session at verify time, but cookie scoping and redirects mean it’s often missing.
+• Effect: users verify fine (cookie mismatch aside), then hit 401 on progress/baseline even though they “just logged in.”
+• Fix: standardize to JWT everywhere for authenticated reads. Replace ensureTestUser with requireAuth on progress/baseline and read req.userId (from bulletproofAuth). Keep the refreshToken cookie for rotation, but don’t depend on express-session for core auth.
+	3.	Cross-domain cookie + domain drift
+• Files: server/routes.ts (session + refresh cookie config), server/utils/domainUtils.ts
+• What’s happening: cookies are scoped to .grindtestprep.com and app URLs point to https://app.grindtestprep.com. If marketing or auth screens ever run on thegrindtestprep.com or grindtestprep.com (no subdomain), or links send people to the wrong host, cookies won’t attach.
+• Effect: “it worked and then I was logged out” or “verify succeeded, but app says sign in.”
+• Fix: hard-decide your hosts and make them consistent:
+– Main marketing: https://grindtestprep.com
+– App: https://app.grindtestprep.com
+– Verify that: getAppUrl() → app.grindtestprep.com, getMainUrl() → grindtestprep.com, refreshToken/session cookies set domain=.grindtestprep.com, sameSite=‘none’, secure=true in prod.
+– Double-check all outbound emails and any hardcoded links point users to app.grindtestprep.com for magic-link completion.
+	4.	Magic-link verification can be replayed (race window)
+• Files: server/storage.ts (getMagicTokenByHash), server/auth.ts (verifyMagicToken)
+• What’s happening: getMagicTokenByHash checks expiry, but not used=false. markMagicTokenUsed is called after, so two fast clicks can race.
+• Effect: token replay and multiple sessions.
+• Fix: add used=false to the query, and in verify path mark used in a transaction before issuing tokens. Consider invalidating prior unexpired tokens for that email when creating a new one to prevent “old link still works.”
+	5.	Access token not reliably present after verify
+• Files: server/routes.ts (GET /api/auth/verify), client/src/lib/authManager.ts
+• What’s happening: server returns only { user } while the client expects access_token or relies on a refresh call later. If the refresh cookie isn’t attached yet (domain/samesite) the client never “heals.”
+• Fix options (choose one and match both sides):
+A) Server returns { access_token, expires_in, user } on /api/auth/verify and the client sets it immediately.
+B) Keep server as-is but have verify.tsx call authManager.refreshAccessToken() on success, then proceed after it returns true.
+	6.	Fragile “automatic redirect” after verify
+• File: client/src/pages/auth/verify.tsx
+• What’s happening: the redirect logic uses data.user?.baselineCompleted but, because of item #1, data isn’t parsed and this branch misfires.
+• Effect: users don’t land on /baseline when they should.
+• Fix: after you parse JSON properly, base the redirect on the parsed response: if (!data.user?.baselineCompleted) route to /baseline, else to /.
+	7.	Baseline/progress API is coupled to session rather than JWT
+• Files: server/routes.ts (/api/progress), server/services/simpleBaselineService.ts
+• What’s happening: progress route uses req.session.userId.
+• Effect: same as #2 – “I’m in but I’m not.”
+• Fix: switch /api/progress to requireAuth and use req.userId. This alone will remove a major source of 401s during baseline.
+	8.	Magic-link TTL and resend UX
+• Files: server/auth.ts, client/src/pages/auth/signin.tsx
+• What’s happening: token TTL is 8 hours. You removed mentioning “valid for 8 hours” in copy, which is fine, but you need easy resend.
+• Effect: stale links, user confusion.
+• Fix: on verify failure, show a “Resend link” CTA that re-calls POST /api/auth/signin with the same email. Add gentle rate-limit feedback using your existing authRateLimit.
+	9.	API client consistency
+• Files: client/src/lib/queryClient.ts, client/src/lib/authManager.ts
+• What’s happening: apiRequest returns Response but elsewhere your code often expects parsed JSON, while getQueryFn always parses json.
+• Effect: subtle bugs like #1.
+• Fix: make apiRequest always return parsed JSON (and adjust the few callers that need headers/status), or consistently have callers do res.json(). One convention only.
+	10.	Telemetry for the exact drop-offs
+• Files: client/src/pages/auth/*, client/src/pages/baseline.tsx, server/routes.ts
+• What’s happening: you log some “magic_link_sent/clicked,” but you don’t correlate “verify success → user fetch → progress fetch → baseline start.”
+• Effect: hard to pinpoint where a specific user falls out.
+• Fix: add lightweight client events: verify_success, user_loaded, progress_loaded, baseline_started, baseline_completed (with userId hash). On server, keep an audit log for auth errors (401 source route) tagged to requestId so you can see JWT vs session failures.

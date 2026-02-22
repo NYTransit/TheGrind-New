@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
+        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+
+<!-- Homepage / Landing Page -->
+<url>
+    <loc>https://thegrind.replit.app/</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+</url>
+
+<!-- Authentication Pages -->
+<url>
+    <loc>https://thegrind.replit.app/auth/signup</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+</url>
+
+<url>
+    <loc>https://thegrind.replit.app/auth/signin</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+</url>
+
+<!-- Main Application Pages (require authentication) -->
+<url>
+    <loc>https://thegrind.replit.app/home</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+</url>
+
+<url>
+    <loc>https://thegrind.replit.app/diagnostic</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+</url>
+
+<url>
+    <loc>https://thegrind.replit.app/daily</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+</url>
+
+<url>
+    <loc>https://thegrind.replit.app/practice</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+</url>
+
+<url>
+    <loc>https://thegrind.replit.app/practice-test</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+</url>
+
+<url>
+    <loc>https://thegrind.replit.app/progress</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+</url>
+
+<!-- Social Features -->
+<url>
+    <loc>https://thegrind.replit.app/friends</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+</url>
+
+<url>
+    <loc>https://thegrind.replit.app/ranking</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
+</url>
+
+<!-- Information Pages -->
+<url>
+    <loc>https://thegrind.replit.app/how-it-works</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+</url>
+
+<url>
+    <loc>https://thegrind.replit.app/question-breakdown</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+</url>
+
+<!-- Subscription & Billing -->
+<url>
+    <loc>https://thegrind.replit.app/subscribe</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+</url>
+
+<url>
+    <loc>https://thegrind.replit.app/billing</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+</url>
+
+<!-- User Management -->
+<url>
+    <loc>https://thegrind.replit.app/settings</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+</url>
+
+<url>
+    <loc>https://thegrind.replit.app/edit-profile</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+</url>
+
+<!-- Educational Institution Pages -->
+<url>
+    <loc>https://thegrind.replit.app/school-pta</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+</url>
+
+<url>
+    <loc>https://thegrind.replit.app/parent</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+</url>
+
+<!-- Support & Legal -->
+<url>
+    <loc>https://thegrind.replit.app/contact-support</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+</url>
+
+<url>
+    <loc>https://thegrind.replit.app/privacy-policy</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+</url>
+
+<url>
+    <loc>https://thegrind.replit.app/terms-of-service</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+</url>
+
+<url>
+    <loc>https://thegrind.replit.app/legal</loc>
+    <lastmod>2025-08-17</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+</url>
+
+</urlset>

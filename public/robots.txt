@@ -1,0 +1,30 @@
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://thegrind.replit.app/sitemap.xml
+
+# Block crawler access to admin, API, and user-specific areas
+Disallow: /api/
+Disallow: /admin/
+Disallow: /auth/verify*
+Disallow: /subscription-success*
+Disallow: /success*
+Disallow: /cancel*
+
+# Allow important pages for SEO
+Allow: /
+Allow: /auth/signup
+Allow: /auth/signin
+Allow: /how-it-works
+Allow: /subscribe
+Allow: /school-pta
+Allow: /parent
+Allow: /privacy-policy
+Allow: /terms-of-service
+Allow: /contact-support
+Allow: /legal
+Allow: /question-breakdown
+
+# Crawl delay
+Crawl-delay: 1

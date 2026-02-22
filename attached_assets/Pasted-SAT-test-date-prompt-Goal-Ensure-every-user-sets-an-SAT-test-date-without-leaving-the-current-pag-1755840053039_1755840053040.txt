@@ -1,0 +1,64 @@
+SAT test date prompt
+
+Goal
+• Ensure every user sets an SAT test date without leaving the current page.
+• Store the date on the user profile and reuse it anywhere the app references the SAT date.
+
+Trigger conditions
+• On Practice page load, if user.sat_test_date is null or invalid, show an inline button: “Set your SAT test date.”
+• The same check should run anywhere the SAT date is referenced. If missing, render the same button next to the reference.
+
+UI behavior
+• Clicking the button opens a modal over the current page. No navigation.
+• Modal content: brief explanation, a single required input, primary Save button, secondary Cancel.
+• Input options inside the modal:
+	1.	Dropdown of official SAT national dates (prepopulated list), and
+	2.	Date picker for custom school-day administrations.
+• Only one selection is required. If both are changed, prefer the explicit date value.
+
+Copy
+• Button: “Set your SAT test date”
+• Modal title: “Set your SAT test date”
+• Helper text: “Pick your scheduled test date. You can edit this later in Profile.”
+• Save button: “Save date”
+• Cancel button: “Cancel”
+
+State and validation
+• Disable Save until a valid date is selected.
+• Valid date rules: not in the past, conforms to YYYY-MM-DD, within the next 18 months.
+• If user chose a preset from the dropdown, convert to a date value before save.
+• If date is in the past, show inline error: “Please choose a future date.”
+
+Persistence
+• On Save, write to user profile: user.sat_test_date: , user.sat_test_date_source: “national” or “custom”, user.sat_test_date_set_at: .
+• Save locally in session state for immediate UI updates.
+• Persist via your existing user update API. Do not proceed if the API call fails. Show a non-blocking error if needed.
+
+Post-save behavior
+• Close modal.
+• Replace the button on the page with read-only text: “SAT test date: <MMM DD, YYYY>” and an “Edit” text link that reopens the modal.
+• Fire any client events that depend on the date, such as countdowns or study plan deadlines.
+
+Global usage
+• Create a reusable component: SatTestDatePrompt.
+• Props: contextLocation (e.g., “practice_page”, “dashboard”, “profile”), onSaved callback.
+• Call SatTestDatePrompt at render time anywhere the SAT date is referenced. If date missing, show the button. If present, show the date with the Edit link.
+
+Edge cases
+• If the date was set but is now in the past, show a subtle warning next to the date: “Date has passed” with an Edit link.
+• If the user cancels the modal without saving, keep the button visible.
+• If the API is offline, prevent Save and show: “Could not save. Try again.”
+
+Data sources
+• Maintain a constant list of official SAT national dates for the next 18 months. Update this list in one config file.
+• When the list updates, no code change should be needed outside the config.
+
+Analytics
+• Track impressions of the Set Date button with contextLocation.
+• Track modal opens, saves, cancels, validation errors, and API failures.
+• Track time-to-save from first impression.
+
+Accessibility
+• Modal should trap focus and close on Esc.
+• Buttons have clear labels.
+• Date picker supports keyboard input and screen readers.

@@ -1,0 +1,66 @@
+SAT BASELINE ENGINE – V2 (Streamlined)
+
+Overview
+
+The baseline test is an adaptive engine that estimates a student’s SAT band placement in English and Math. It emphasizes efficiency, consistency, and interpretability over hyper-precision.
+
+⸻
+
+Core Framework
+	•	Sections: English + Math (separate runs)
+	•	Question Count: 10–12 minimum; early stopping allowed only if anchor + ceiling established and ≥10 questions answered
+	•	Score Range: 500–740 in 40-point bands (500, 540, 580, 620, 660, 700, 740)
+	•	Starting Level: 500
+
+⸻
+
+Timing Thresholds (3 States)
+	•	Fast: <45s English | <60s Math
+	•	On-Pace: 45–90s English | 60–120s Math
+	•	Slow: >90s English | >120s Math
+
+⸻
+
+Performance States (3 States)
+	•	Strong: Correct + Fast/On-Pace → Advance +40 (or +80 if 2 consecutive Strong)
+	•	Moderate: Correct + Slow OR Incorrect + On-Pace → Hold (stay at current level)
+	•	Weak: Incorrect + Slow OR repeated incorrects → Drop -40
+
+⸻
+
+Adaptive Movement
+	•	+80 Skip Rule: Requires confirmation at higher level before locking (prevents lucky guessing)
+	•	+40 / -40: Standard single-step adjustments
+	•	Consecutive Weak at same/below level: -80 drop
+
+⸻
+
+Anchor & Ceiling
+	•	Anchor: Achieved with 2 Strong/Moderate answers in the same band → reliable competence
+	•	Ceiling: Achieved with 2 Weak answers in the same band → reliable struggle
+	•	Baseline Score = Midpoint between Anchor and Ceiling
+	•	If no ceiling found: Baseline = Anchor band midpoint
+	•	Always rounded to nearest 20
+
+⸻
+
+Stop Conditions
+	•	Rule A: Both Anchor + Ceiling identified, and ≥10 questions answered → Stop
+	•	Rule B: Max 12 questions → Stop, use highest Anchor + last response for baseline
+	•	Rule C: Severe struggling at 500 (≥4 Weak) → Stop at 10, set Baseline = 480
+
+⸻
+
+Outputs
+	•	Baseline SAT Band (e.g., 600–640)
+	•	English / Math Baselines separately
+	•	Fluency Indicator (percentage Strong vs Moderate)
+
+⸻
+
+Benefits of This Streamlined Engine
+	•	Keeps psychometric rigor but removes unnecessary branches (no multi-level mastery states, no redundant anchor rules).
+	•	Enforces minimum 10–12 questions (shows off adaptivity while maintaining credibility).
+	•	Uses clear 3×3 system (Performance × Timing) that is easier to maintain.
+	•	Still resistant to random guessing due to +80 confirmation and anchor/ceiling rules.
+	•	Outputs bands rather than false precision (fits your goal of “get them in the right area, not the exact score”).

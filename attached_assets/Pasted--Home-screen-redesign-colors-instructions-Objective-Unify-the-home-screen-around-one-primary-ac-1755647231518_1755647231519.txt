@@ -1,0 +1,157 @@
+ Home screen redesign (colors + instructions)
+
+Objective
+Unify the home screen around one primary action, remove “Next Best Action,” tighten copy, and apply a clear Grind visual system that feels energetic without noise.
+
+Remove
+• Delete the “Next best action” card entirely.
+• Close the gap it left by widening the two lower cards (Practice and Progress) and tightening vertical spacing.
+
+Brand color system (WCAG AA on white)
+• Primary Blue (brand): #1F4FFF
+Usage: headings, primary icons, secondary buttons, progress accents.
+• CTA Orange: #FF6A00
+Usage: “Continue Daily Drop” button background.
+• Success Green: #10B981
+Usage: checkmarks, “targeting areas for growth” dots.
+• XP Gold: #F59E0B
+Usage: XP chip background.
+• Streak Red: #EF4444
+Usage: flame icon and streak chip background.
+• Text Primary: #0F172A
+• Text Muted: #475569
+• Card Background: #FFFFFF
+• Page Background: #F8FAFC
+• Border/Dividers: #E2E8F0
+• Focus Ring: #1F4FFF at 2 px outside element.
+
+Type system
+• Family: Inter or system stack.
+• H1 page greeting: 22 px, 700.
+• H2 card titles: 18 px, 700, color Primary Blue.
+• Body: 15 px, 500 for labels; 15 px, 400 for long copy, color Text Muted.
+• Buttons: 16 px, 600, ALL CAPS off, sentence case.
+
+Layout and spacing
+• Desktop max width: 1120 px, centered.
+• Grid: 8 px spacing system.
+• Card padding: 24 px inside.
+• Card radius: 16 px.
+• Card shadow: 0 6 px 24 px rgba(2, 6, 23, 0.08).
+• Section gaps: 24 px vertically.
+
+Header strip
+• Left to right: “Welcome back, brian” · Predicted 1080 · English L7 · Math L8.
+• Make “Predicted 1080” a pill badge in Primary Blue at 12 px radius, white text.
+• Add motivation subline below the header row: “You are on a 0‑day streak. Today’s goal: finish the Drop.” Use Text Muted, 14 px.
+• Move XP and streak out of the top right corner and render as chips aligned right of the header:
+– XP chip: background XP Gold, text “XP 139”, 12 px radius, 12 px vertical padding, 16 px horizontal padding.
+– Streak chip: background Streak Red, text “Streak 0”, same sizing.
+– Flame and coin icons 16 px, monochrome white inside chips.
+
+Primary card: Today’s Drop
+• Card background: very pale blue tint #EEF2FF.
+• Title: “Today’s Drop” in Primary Blue.
+• Subtext line: “3 Math, 5 English · about 5 minutes” in Text Muted.
+• Progress row:
+– Left icon “Targeting areas for growth” with an info icon 16 px in Primary Blue.
+– Keep the green check row; reduce each dot to 18 px, even spacing 8 px.
+• Primary CTA button:
+– Label: “Continue Daily Drop”
+– Background CTA Orange, text white.
+– Size: 48 px height, 20 px corner radius, horizontal padding 28 px.
+– Hover: darken to #E85F00.
+– Pressed: #CC5300.
+– Focus: 2 px Focus Ring outside.
+• Secondary link under CTA: “Switch to Practice instead” in Primary Blue at 14 px, underlined on hover only.
+• Optional progress tag to the right of CTA if mid‑session: “8 of 10 complete” pill, Primary Blue text on #E0E7FF background.
+
+Quick Tip card
+• Keep as a right‑column card.
+• Title “Quick Tip” with a blue lightbulb icon.
+• Rotate content daily.
+• Copy format: one line, student tone, max 120 characters.
+Examples:
+– “Highlight 3 to 5 keywords per question, not full sentences.”
+– “When in doubt, estimate the answer size before calculating.”
+• Add a “New” badge for 24 hours when tip rotates: small pill, Primary Blue on #E0E7FF.
+
+Lower cards row
+• Two balanced cards: Practice (left) and Progress (right).
+• Practice card
+– Title: “Practice”
+– Subtitle: “Custom drills”
+– Button: “Start a custom drill” in Primary Blue background with white text.
+– Small helper line under button: “Last drill: Algebra · 12 questions” in Text Muted.
+• Progress card
+– Title: “Progress”
+– Subtitle: “Track growth”
+– Button: “Check your growth” in Primary Blue background with white text.
+– Helper line: “Predicted 1080 · Goal 1250 by Oct 12” in Text Muted.
+• Both cards share the same padding, radius, and shadow as main card to keep visual rhythm.
+
+Iconography
+• Use a consistent 16 px icon grid.
+• Color icons in Primary Blue for inactive, white for inside colored chips or buttons.
+• Avoid duotone. Keep it simple.
+
+States and feedback
+• Empty state (first login):
+– Replace progress dots with faint outlines.
+– Replace streak chip with gray chip “Streak 0” on #F1F5F9.
+• Completed Daily Drop today:
+– CTA switches to “Review today’s results.”
+– Progress row shows animated confetti for 600 ms and then static checkmarks.
+• Error state:
+– Show inline error bar at top of the card, background #FEF2F2, text #991B1B, icon 16 px.
+• Loading skeletons:
+– Use rounded rectangles at card sizes with shimmer; 16 px radius.
+
+Accessibility
+• All body text ≥ 15 px, contrast ratio AA.
+• Buttons and chips keyboard focusable with visible 2 px Focus Ring in Primary Blue.
+• All icons have aria‑labels on actionable elements.
+• Do not encode streak by color only; keep “Streak 3” text.
+
+Copy rules
+• No “Next best action.”
+• Tone is direct and positive.
+• Sentence case for buttons.
+• Keep labels < 28 characters where possible.
+• Avoid jargon; speak to teens.
+• Examples already listed above are acceptable defaults.
+
+Micro‑interactions
+• CTA hover: subtle scale to 1.02 and shadow 0 8 px 28 px rgba(2, 6, 23, 0.12) over 120 ms.
+• Checkmarks pop in with 150 ms scale from 0.8 to 1.
+• Chips count up when values change.
+
+Responsive behavior
+• 1120 px and up: three‑column feel with Quick Tip beside the Drop.
+• 768 to 1119 px: stack Quick Tip under the Drop, then the two lower cards side by side.
+• Under 768 px: linear stack, keep the Drop card first, then Quick Tip, then Practice, then Progress. Buttons expand full width at 48 px height.
+
+Implementation checklist in Replit
+	1.	Tokens
+• Add CSS variables to globals for all colors, text, spacing, radii, and shadows listed above.
+• Create utility classes for chips, buttons, and cards to avoid duplication.
+	2.	Components
+• HeaderStrip: greeting row, score badge, XP chip, streak chip.
+• DailyDropCard: accepts props for counts, estimated minutes, progress, and mid‑session flag.
+• QuickTipCard: accepts a tip string.
+• PracticeCard and ProgressCard: share a BaseCard wrapper.
+	3.	Copy and data
+• Feed Predicted Score and Level data into HeaderStrip.
+• Feed counts and “minutes” estimate into DailyDropCard.
+• Tip service rotates once every 24 hours per user and sets a “new” badge flag.
+	4.	QA
+• Verify color contrast for all text on colored backgrounds.
+• Confirm the tab order is HeaderStrip chips, then Drop CTA, then secondary link, then other buttons.
+• Test hover, pressed, and focus states for each button.
+• Confirm the removal of “Next best action” did not leave orphaned layout spacing.
+	5.	Analytics hooks
+• Track impressions and clicks for the Drop CTA, Practice, and Progress buttons.
+• Track hover on Quick Tip “New” badge for 1 second to count as a “seen” event.
+	6.	Performance
+• Lazy‑load only the charts used in Progress after the card scrolls into view.
+• Use one icon sprite to reduce requests.

@@ -1,0 +1,90 @@
+Title: Baseline Step 1 with self-selected start level
+
+Goal
+	•	Replace the current post-signup modal with a subject-aware “choose your starting level” picker.
+	•	Keep the Step 1 page as shown. The change happens only after the user clicks “Start the Grind.”
+
+Entry point
+	•	Screen: Step 1 — Your Starting Point.
+	•	User clicks the active subject card’s CTA: “Start the Grind.”
+
+Subject-aware level picker modal
+	•	Header: “Mission 1: {Subject}”
+	•	Subheader: “This quick baseline sets your level and personalizes your plan.”
+	•	Prompt: “Where would you like to start?”
+	•	Options, exactly three selectable cards:
+	1.	500 level — “I want to review fundamentals”
+	2.	600 level — “I’m comfortable with basics”
+	3.	700 level — “I want a real challenge”
+	•	Primary button: “I’m Ready, Let’s Go” (disabled until a level is chosen)
+	•	Secondary link: “Maybe later”
+	•	Subject token replaces {Subject} with “Math” or “English” based on the card the user clicked on the Step 1 page.
+	•	Accessibility: focus trap inside modal, Esc closes, Enter activates primary when enabled, full keyboard support.
+
+Behaviors
+	•	Selecting a level highlights the card and enables the primary button.
+	•	Clicking the primary button writes:
+	•	baseline.subject = math|english
+	•	baseline.start_level = 500|600|700
+	•	baseline.session_id = UUID
+	•	baseline.status = “in_progress”
+	•	Route immediately to Question 1 for that subject at the selected level.
+	•	“Maybe later” closes the modal and returns to Step 1 with no state written.
+
+First question mapping
+	•	Math 500 example tag: fundamentals
+	•	Math 600 example tag: core SAT
+	•	Math 700 example tag: advanced
+	•	English 500 example tag: fundamentals
+	•	English 600 example tag: core SAT
+	•	English 700 example tag: advanced
+	•	Pull the first item from the corresponding pool by subject + level. Record question_id_shown.
+
+Early adaptation rules (fast calibration)
+	•	Q1 shown at chosen level.
+	•	Q2 selection:
+	•	If Q1 correct → move up one tier if available (500→600, 600→700). Stay at 700 if already there.
+	•	If Q1 wrong → move down one tier if available (700→600, 600→500). Stay at 500 if already there.
+	•	Q3 selection uses 2-of-2 on last two answers:
+	•	If both correct → stay or move up if not already at 700.
+	•	If both wrong → stay or move down if not already at 500.
+	•	If split → hold current tier and vary subdomain.
+	•	Continue baseline with your existing item-selection logic after Q3. Goal is 10–12 scored items total.
+
+Timing and guardrails
+	•	Show a spinner for max 400 ms between modal dismissal and Q1 render.
+	•	Persist state after each answer. Refresh returns the student to the current question.
+	•	Prevent double submissions with a one-click lock on the answer submit action.
+	•	Idle timeout after 15 minutes returns to Step 1 with baseline.status kept as “in_progress.”
+
+Copy blocks (final text)
+	•	Step 1 headline: “Step 1: Your Starting Point”
+	•	Step 1 explainer: “Complete the baseline so we can assess your skills and personalize your plan. It’s short. It sets your level. It unlocks everything else.”
+	•	Modal header: “Mission 1: {Subject}”
+	•	Modal subheader: “This quick baseline sets your level and personalizes your plan.”
+	•	Modal prompt: “Where would you like to start?”
+	•	500 card: “500 level — I want to review fundamentals”
+	•	600 card: “600 level — I’m comfortable with basics”
+	•	700 card: “700 level — I want a real challenge”
+	•	Primary: “I’m Ready, Let’s Go”
+	•	Secondary: “Maybe later”
+
+Unlock logic between subjects
+	•	English remains locked until Math baseline completed if that is your current rule. The modal always reflects the subject the user clicked from Step 1.
+
+Analytics events
+	•	baseline_modal_impression {subject}
+	•	baseline_level_selected {subject, level}
+	•	baseline_start_clicked {subject, level}
+	•	baseline_dismissed {subject}
+	•	baseline_q_shown {subject, level, question_id, index}
+	•	baseline_q_answered {subject, level, question_id, correct, time_ms}
+	•	baseline_completed {subject, est_level, items_answered}
+
+Acceptance criteria
+	•	From Step 1, clicking “Start the Grind” always opens the level picker modal for that subject.
+	•	Primary is disabled until a level is selected.
+	•	First question always matches the selected level and subject.
+	•	Adaptation after Q1 and Q2 follows the rules above.
+	•	Refresh never loses progress.
+	•	Analytics fire exactly once per event.

@@ -1,0 +1,191 @@
+Goal
+	•	Even out correct_choice positions across A/B/C/D to ~25% each (tolerance configurable).
+	•	Only move which slot holds the correct text; do not alter the text itself.
+	•	Preserve four choices and exactly one correct per item at all times.
+
+Table and columns
+	•	Table: items
+	•	Columns: id, bank, section, domain, subskill, level_tag, stem_html, choice_a, choice_b, choice_c, choice_d, correct_choice, explanation_html, calculator_allowed, expected_seconds, active
+
+Task controls (passable as env or CLI args in Replit)
+	•	DATABASE_URL
+	•	scope: global | by_bank | by_section | by_bank_and_section
+	•	scope_fields: choose from bank, section (for multi-key scope)
+	•	include_only_bank: optional whitelist (e.g., diagnostic_bank or daily_bank)
+	•	exclude_ids: optional CSV of ids to skip
+	•	tolerance_pct: default 2
+	•	seed: integer, default 42
+	•	batch_size: default 200
+	•	mode: dry_run | apply
+
+Safety snapshot (apply mode)
+	1.	Create backup table for the run date:
+CREATE TABLE IF NOT EXISTS items_backup_yyyymmdd AS TABLE items WITH DATA;
+	2.	Create audit table if not exists:
+CREATE TABLE IF NOT EXISTS rebalance_audit (
+audit_id bigserial primary key,
+run_ts timestamptz default now(),
+id varchar,
+scope_key jsonb,
+before_letter varchar(1),
+after_letter varchar(1),
+before_a text, before_b text, before_c text, before_d text,
+after_a text, after_b text, after_c text, after_d text,
+reason text
+);
+
+Exclusions (always skip)
+	•	Any row where stem_html or explanation_html contains explicit letter references like “choose A” or “as shown in choice C” (simple ilike patterns).
+	•	Any row whose choices include “All of the above”, “None of the above”, “Both A and B”.
+	•	Any row where any choice is null or empty after trim.
+	•	Optional manual exclude_ids list.
+
+Distribution measurement
+	•	For the active scope subset, compute counts:
+SELECT correct_choice, count(*) FROM items WHERE active IS TRUE AND (bank IN whitelist if provided) AND id NOT IN exclude_ids GROUP BY 1;
+	•	Target per letter:
+total = eligible row count
+base_target = floor(total/4)
+remainder = total % 4
+Targets are A: base_target+(remainder>=1), B: base_target+(remainder>=2), C: base_target+(remainder>=3), D: base_target
+Use tolerance_pct to stop early if all letters fall within ±tolerance of total/4.
+
+Candidate pools
+	•	Overrepresented letters = count > target for that letter.
+	•	Underrepresented letters = count < target.
+	•	Build eligible lists per source letter, ordered deterministically:
+ORDER BY md5(id || ‘:’ || ) ASC to keep runs reproducible.
+
+Swap rule per item (atomic)
+	•	from_letter = correct_choice
+	•	to_letter = most underrepresented letter at the moment this item is processed
+	•	Swap texts so the correct text moves to to_letter and whatever was at to_letter moves back to from_letter.
+	•	Update correct_choice to to_letter.
+	•	Require that after swap:
+• exactly one of the four choices equals the original correct text
+• no choice is empty
+• no duplicate choice strings within the item (case and whitespace normalized)
+If duplicate would occur, skip this item and log reason “duplicate after swap”.
+
+Batching and transactions (apply mode)
+	•	Work in batches of batch_size within each scope key (global or each bank/section group).
+	•	For each batch:
+BEGIN;
+	1.	Select up to batch_size ids from the most overrepresented source letter pool, ordered by md5(id||seed).
+	2.	For each id, pick current most underrepresented destination letter (recompute lightweight in memory after each successful swap).
+	3.	Perform a single UPDATE … SET with CASE expressions to swap fields. Capture BEFORE via a CTE and write audit with RETURNING.
+	4.	Commit.
+	•	Recompute histogram per batch. Stop when within tolerance.
+
+Dry_run mode (no writes)
+	•	Use temp tables to simulate counts. Do not UPDATE items.
+	•	Print:
+BEFORE counts per letter
+TARGET counts per letter
+Projected AFTER counts (best effort based on available eligible items)
+Ten sample planned swaps: id, from->to, snippet of the original correct choice (first 60 chars)
+
+Validation (apply mode)
+	•	Sanity queries:
+	1.	Every row has exactly one correct letter in {A,B,C,D}:
+SELECT count(*) FROM items WHERE correct_choice NOT IN (‘A’,‘B’,‘C’,‘D’);
+Expect 0.
+	2.	No empty choices:
+SELECT count(*) FROM items WHERE choice_a=’’ OR choice_b=’’ OR choice_c=’’ OR choice_d=’’ OR choice_a IS NULL OR choice_b IS NULL OR choice_c IS NULL OR choice_d IS NULL;
+Expect 0.
+	3.	No intra-row duplicates (normalized):
+Build a check that lower(trim(choice_a)) is distinct from others, same for b/c/d. Count violations should be 0.
+	•	Recompute histogram and confirm within tolerance.
+	•	Random spot check:
+For 50 random ids, ensure the post-swap correct choice text equals the exact pre-swap correct text (captured in audit).
+
+Rollback
+	•	To revert the entire run:
+BEGIN;
+TRUNCATE items;
+INSERT INTO items SELECT * FROM items_backup_yyyymmdd;
+COMMIT;
+
+Operational outline for Replit Task Runner
+	1.	Connect to DATABASE_URL.
+	2.	Resolve scope set S:
+	•	global: S = {all}
+	•	by_bank: one group per bank
+	•	by_section: one group per section
+	•	by_bank_and_section: one group per (bank, section)
+	3.	For each scope group g in S:
+	•	Build eligible set: active=true, apply include_only_bank filter, remove exclude_ids, apply exclusions.
+	•	Measure current counts and targets for g.
+	•	If mode=dry_run:
+• Simulate moves to underrepresented letters up to targets, respecting eligibility count; print summary.
+• Continue to next group.
+	•	If mode=apply:
+• If first group: create backup and audit tables if needed.
+• Loop batches performing atomic swaps until within tolerance or no eligible items remain.
+• Print per-group summary.
+	4.	Global summary at end:
+	•	Before/after counts per letter aggregated across groups processed
+	•	Number moved per letter
+	•	Number skipped by reason (excluded pattern, duplicate risk, null/blank)
+
+Notes on HTML/LaTeX safety
+	•	Choices are text columns that may contain inline HTML or LaTeX delimiters; swaps are string moves only, do not render or mutate markup.
+	•	Trim whitespace only; do not normalize HTML entities.
+	•	If a choice contains an image-only answer tied to letter labels in stem_html, auto-exclude.
+
+Per-bank balancing recommendation
+	•	Run by_bank_and_section to keep diagnostics and daily practice independently balanced inside English and Math:
+scope=by_bank_and_section, scope_fields=bank,section
+
+CLI examples (for your Replit runner)
+	•	Dry run, all active items, seed 42, tolerance 2%:
+rebalance –mode dry_run –scope global –seed 42 –tolerance_pct 2
+	•	Apply only diagnostic_bank, per section, batch size 300:
+rebalance –mode apply –scope by_section –include_only_bank diagnostic_bank –batch_size 300 –seed 73 –tolerance_pct 2
+	•	Apply for daily_bank by bank and section:
+rebalance –mode apply –scope by_bank_and_section –include_only_bank daily_bank –seed 11 –tolerance_pct 1
+
+Helpful SQL snippets (you can show these to Replit; adapt as needed)
+
+Histogram
+SELECT correct_choice, count(*) FROM items WHERE active IS TRUE GROUP BY 1 ORDER BY 1;
+
+Deterministic order key per row
+ORDER BY md5(id || ‘:’ || $seed)
+
+Atomic swap template (example: move A -> D)
+WITH before AS (
+SELECT id, choice_a, choice_b, choice_c, choice_d, correct_choice
+FROM items
+WHERE id = $1
+FOR UPDATE
+)
+UPDATE items i
+SET
+choice_a = CASE WHEN i.correct_choice=‘A’ THEN before.choice_d
+WHEN ‘D’ = ‘A’ THEN before.choice_a ELSE i.choice_a END,
+choice_b = i.choice_b,
+choice_c = i.choice_c,
+choice_d = CASE WHEN ‘D’ = ‘D’ THEN before.choice_a
+WHEN i.correct_choice=‘A’ THEN before.choice_d ELSE i.choice_d END,
+correct_choice = ‘D’
+FROM before
+WHERE i.id = before.id
+RETURNING before.choice_a AS before_a, before.choice_b AS before_b, before.choice_c AS before_c, before.choice_d AS before_d,
+i.choice_a AS after_a, i.choice_b AS after_b, i.choice_c AS after_c, i.choice_d AS after_d;
+
+(Your runner should generate the appropriate CASE mapping for any from_letter -> to_letter pair, not just A->D.)
+
+Duplicate check for one row (normalize to lower/trim)
+SELECT (ARRAY_LENGTH(ARRAY(SELECT DISTINCT x FROM (VALUES
+(lower(trim(choice_a))), (lower(trim(choice_b))), (lower(trim(choice_c))), (lower(trim(choice_d)))) AS t(x)
+)),1)) = 4 AS all_unique
+FROM items WHERE id = $1;
+
+Stop conditions
+	•	Stop when each letter’s count is within ±tolerance_pct of total/4 for the current scope, or exact targets are achieved, or when no eligible items remain in overrepresented pools.
+
+Success criteria
+	•	Final correct_choice distribution within tolerance for each scoped group processed.
+	•	Zero validation errors.
+	•	Full audit trail in rebalance_audit with before/after texts and letters.

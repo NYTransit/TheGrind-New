@@ -1,0 +1,16 @@
+{
+  "name": "@shared/schema",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "schema.js",
+  "exports": {
+    ".": "./schema.js",
+    "./schema": "./schema.js",
+    "./crosswalk": "./crosswalk.js"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.39.1",
+    "drizzle-zod": "^0.7.0",
+    "zod": "^3.24.2"
+  }
+}

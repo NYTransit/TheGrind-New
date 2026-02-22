@@ -1,0 +1,51 @@
+ ENGLISH DIAGNOSTIC QUESTION BUILD
+
+Objective
+
+Create SAT-style diagnostic questions for English – Command of Evidence to close the identified gaps. The diagnostic bank is smaller than the Daily Drop, so the focus is on band discrimination, variety, and balance. These items will be used to place students into the right baseline band (not long-term practice).
+
+⸻
+
+Target Gaps (must fill first)
+	•	Command of Evidence @ 500 → +4
+	•	Command of Evidence @ 540 → +9
+	•	Command of Evidence @ 560 → +19
+	•	Command of Evidence @ 620 → +2
+	•	Command of Evidence @ 660 → +3
+
+Total needed: 37 questions.
+
+⸻
+
+Question Requirements
+	1.	Format
+	•	One stem written in SAT style.
+	•	Four choices labeled A, B, C, D.
+	•	Exactly one correct answer.
+	•	Avoid giveaways: all choices similar in length and tone.
+	•	Phrasing: “Which of the following best supports…,” “Based on the passage, which choice provides the best evidence for…,” etc.
+	2.	Passages
+	•	Each item uses a short, original passage (60–120 words) or excerpt.
+	•	Passages should be neutral in topic, general interest (science, history, arts, humanities, everyday scenarios).
+	•	Content must contain clear textual evidence that points to the correct answer.
+	3.	Difficulty Calibration by Band
+	•	500 level: Direct evidence; answer text is almost a word-for-word match.
+	•	540 level: Evidence still clear, but requires scanning 2–3 sentences.
+	•	560 level: Subtlety; multiple plausible lines, only one directly supports the claim.
+	•	620–660: Higher-order inference; evidence must connect across paragraph or theme. Distractors are very plausible.
+	4.	Explanations
+	•	Correct answer: why it’s the best evidence.
+	•	Each incorrect choice: why it doesn’t fully support the claim.
+	•	Keep explanations tied to textual clues.
+	5.	Answer Distribution
+	•	Before generation, check existing distribution for this domain × section.
+	•	Plan the batch so A, B, C, D are roughly even after adding the new items.
+	•	In the generation prompt, require the model to assign correct letters according to a planned sequence.
+
+⸻
+
+Batch Plan
+	•	Generate in one batch of ~40 (covering all gaps in order).
+	•	Group by score level, but run them in one call to simplify.
+	•	Provide the model with explicit quotas:
+	•	4 at 500, 9 at 540, 19 at 560, 2 at 620, 3 at 660.

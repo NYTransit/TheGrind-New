@@ -1,0 +1,66 @@
+# Dependencies
+node_modules/
+.pythonlibs/
+
+# Production builds
+dist/
+build/
+
+# Environment variables
+.env
+.env.local
+.env.production
+.env.development.local
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Archives and cleanup
+/archive/
+*.pyc
+__pycache__/
+
+# Database
+*.sqlite
+*.db
+
+# Temporary files
+*.tmp
+*.temp
+
+# Generated files
+*.generated.*
+
+# CSV exports and backups
+*.csv
+complete_database_backup_*.sql
+*_export.csv
+*_summary.json
+
+# Database backups and sensitive files
+exports/database_backup/
+exports/**/database_backup/
+cookies.txt
+auth-debug.html
+
+# uv lock file
+uv.lock

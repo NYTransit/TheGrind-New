@@ -1,0 +1,86 @@
+Replit runbook to force 720–780 questions
+	1.	Limit the scope up front
+• Bands to generate: 720, 740, 760, 780 only.
+• Domains per band: 25 Algebra & Advanced Math, 25 Functions, 25 PSD, 25 Geometry/Trig.
+• Prohibit topics: single-step linear equations, simple percent-of, single-operation arithmetic, plug-and-chug formulas, unit conversions without modeling.
+	2.	Hard difficulty contract inside the generation prompt
+Require the model to include these metadata fields with each item. You will parse and enforce them.
+• sat_score_target: 720 or 740 or 760 or 780.
+• steps_required: integer count of distinct algebraic steps to solve.
+• concepts_used: list, for example [discriminant, transformation, composition, extraneous root test, circle-line system, conditional probability].
+• time_to_solve_estimate_sec: target 150–300 seconds.
+• why_high_band: 2 sentences describing what makes it 720+, such as parameter constraints, composition of functions, multiple representations, trap pattern.
+
+Reject any item with steps_required < 3 for 720–740, or < 4 for 760–780.
+Reject any item with time_to_solve_estimate_sec < 120.
+Reject any item whose concepts_used list is empty or contains only “linear equation,” “simple percent,” or “one-step arithmetic.”
+	3.	Band-specific content rules
+Use these as must-hit criteria. Include at least one from each line for that band.
+
+• 720:
+– Quadratic with parameter or discriminant reasoning, or inverse/compose functions.
+– Right-triangle trig or similarity with ratios not given explicitly.
+– Multi-step PSD with chained percent change or weighted average with hidden constraint.
+
+• 740:
+– Rational expressions with restrictions or extraneous-root risk.
+– Exponential/log equation requiring properties of logs, or domain/range traps.
+– Circle theorems or circle-line intersection requiring algebra plus geometry.
+
+• 760:
+– Systems with absolute value or radicals that require casework or squaring twice.
+– Function composition chains or piecewise with boundary analysis.
+– Conditional probability or expected value with dependency.
+
+• 780:
+– Inequality with quadratic constraints or parameterized optimization.
+– Asymptotic or transformation behavior of rational or exponential functions.
+– Geometry with composite solids or circle power theorems, or nontrivial intersection counting.
+
+Any item that fails to match at least one line for its band is rejected.
+	4.	Answer and explanation requirements
+• Four choices labeled A, B, C, D. One correct. Three distractors.
+• Even A/B/C/D distribution per 25-item batch using 6-6-6-7, rotating the 7.
+• Each distractor must map to a unique misconception tag, for example: sign slip, wrong factor, extraneous root retained, misread scale, ratio inversion, law misuse.
+• Explanations must be specific, one to two sentences each, and tie directly to the misconception tags.
+• Calculator_allowed set appropriately. Avoid pure calculator grind.
+	5.	Two-stage validation after generation
+Stage A, difficulty validator
+Prompt the model to self-audit each generated item using the fields above. Ask:
+• Does steps_required meet the band minimum.
+• Do concepts_used include at least one band-specific item.
+• Is why_high_band credible.
+If any answer is no, reject and regenerate.
+
+Stage B, band classifier
+Ask the model to classify the stem into one of {720, 740, 760, 780} based on SAT difficulty hallmarks, answering with one number only.
+• Accept if classifier equals target band.
+• Move to adjacent band pool if off by one.
+• Discard if farther than one band.
+	6.	Content guards that block 500–600 drift
+• Require parameterized constants (a, b, k, m) or conditions (domain restrictions, x > 0) in at least 60 percent of 740+ items.
+• Require multi-representation in at least 40 percent of items: table + formula, graph + description, or equation + context.
+• For Functions at 740+: at least 50 percent must use logs or exponentials beyond simple “plug base into formula.”
+• For Algebra & Advanced Math at 760–780: at least 50 percent must involve radicals, absolute value casework, or rational expressions with restrictions.
+• For Geometry/Trig at 760–780: at least 40 percent must involve intersections or discriminant-style counts, not pure numeric area.
+	7.	Batch process
+Per batch of 25:
+• Generate 30 candidates to allow rejections.
+• Run Stage A and Stage B validators.
+• Enforce A/B/C/D distribution. If a letter quota is exceeded, rotate the correct answer into the next letter with remaining quota, then re-map distractor letters and explanations.
+• Dedupe against your DB using a normalized stem hash.
+• Save 25 accepted items. Log rejects with reason.
+	8.	Logging
+For each item, log: band_target, domain, subdomain, steps_required, concepts_used, classifier_band, action_taken {accepted, moved, discarded}, rejection_reason if discarded, correct_option, misconception tags, validation_confidence.
+Per batch, log: counts per correct letter, percent of items hitting required band traits, regeneration rate.
+	9.	Quick troubleshooting if you still see 500–600 behavior
+• Increase the minimum steps: set steps_required ≥ 4 for 720–740, ≥ 5 for 760–780.
+• Tighten time bounds: require 180–300 seconds for 760–780.
+• Raise the bar on band traits: require two traits per item for 760–780 instead of one.
+• Force topic quotas: for 760–780, require that at least 60 percent of Functions items involve logs or composition with inversion, not just quadratics.
+• Reject any item with a purely numerical plug-in as the main path. Require symbolic manipulation.
+	10.	Subdomain rotation at the top bands
+Apply evenly within each 25-item domain batch. Examples:
+• Algebra & Advanced Math 780: 5 rational-restriction items, 5 quadratic-inequality with parameters, 5 radical systems, 5 absolute-value casework, 5 parameterized optimization.
+• Functions 760: 6 composition, 6 inverse with domain restriction, 6 exponential/log equation with transformation, 4 piecewise boundary analysis, 3 asymptotic behavior.
+Adjust proportions if validators show drift.
