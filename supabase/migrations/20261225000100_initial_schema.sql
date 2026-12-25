@@ -1,4 +1,4 @@
-CREATE TABLE "analytics_events" (
+CREATE TABLE IF NOT EXISTS "analytics_events" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" varchar,
 	"event" varchar(100) NOT NULL,
@@ -6,7 +6,7 @@ CREATE TABLE "analytics_events" (
 	"ts" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "attempts" (
+CREATE TABLE IF NOT EXISTS "attempts" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" varchar NOT NULL,
 	"item_id" varchar NOT NULL,
@@ -23,7 +23,7 @@ CREATE TABLE "attempts" (
 	"level_after" integer
 );
 --> statement-breakpoint
-CREATE TABLE "baseline_question_logs" (
+CREATE TABLE IF NOT EXISTS "baseline_question_logs" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" varchar NOT NULL,
 	"session_id" varchar NOT NULL,
@@ -51,14 +51,14 @@ CREATE TABLE "baseline_question_logs" (
 	"created_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "daily_drop_items" (
+CREATE TABLE IF NOT EXISTS "daily_drop_items" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"drop_id" varchar NOT NULL,
 	"item_id" varchar NOT NULL,
 	"order_index" integer NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "daily_drops" (
+CREATE TABLE IF NOT EXISTS "daily_drops" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" varchar NOT NULL,
 	"date" timestamp NOT NULL,
@@ -71,7 +71,7 @@ CREATE TABLE "daily_drops" (
 	"completed_at" timestamp
 );
 --> statement-breakpoint
-CREATE TABLE "diagnostic_sessions" (
+CREATE TABLE IF NOT EXISTS "diagnostic_sessions" (
 	"id" varchar PRIMARY KEY NOT NULL,
 	"user_id" varchar NOT NULL,
 	"section" varchar(10) NOT NULL,
@@ -101,7 +101,7 @@ CREATE TABLE "diagnostic_sessions" (
 	"updated_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "entitlement_audit" (
+CREATE TABLE IF NOT EXISTS "entitlement_audit" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" varchar NOT NULL,
 	"old_state" varchar(20),
@@ -112,7 +112,7 @@ CREATE TABLE "entitlement_audit" (
 	"created_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "entitlements" (
+CREATE TABLE IF NOT EXISTS "entitlements" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" varchar NOT NULL,
 	"state" varchar(20) NOT NULL,
@@ -127,7 +127,7 @@ CREATE TABLE "entitlements" (
 	CONSTRAINT "entitlements_user_id_unique" UNIQUE("user_id")
 );
 --> statement-breakpoint
-CREATE TABLE "free_mail_domains" (
+CREATE TABLE IF NOT EXISTS "free_mail_domains" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"domain" varchar(100) NOT NULL,
 	"is_active" boolean DEFAULT true,
@@ -135,7 +135,7 @@ CREATE TABLE "free_mail_domains" (
 	CONSTRAINT "free_mail_domains_domain_unique" UNIQUE("domain")
 );
 --> statement-breakpoint
-CREATE TABLE "friendships" (
+CREATE TABLE IF NOT EXISTS "friendships" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" varchar NOT NULL,
 	"friend_user_id" varchar NOT NULL,
@@ -143,7 +143,7 @@ CREATE TABLE "friendships" (
 	"created_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "items" (
+CREATE TABLE IF NOT EXISTS "items" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"bank" varchar(20) NOT NULL,
 	"section" varchar(20) NOT NULL,
@@ -172,7 +172,7 @@ CREATE TABLE "items" (
 	"source_bank_audit" varchar(20) DEFAULT 'daily_drop'
 );
 --> statement-breakpoint
-CREATE TABLE "magic_tokens" (
+CREATE TABLE IF NOT EXISTS "magic_tokens" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"token_hash" varchar(64) NOT NULL,
 	"email" varchar(255) NOT NULL,
@@ -184,13 +184,13 @@ CREATE TABLE "magic_tokens" (
 	CONSTRAINT "magic_tokens_token_hash_unique" UNIQUE("token_hash")
 );
 --> statement-breakpoint
-CREATE TABLE "passage_items" (
+CREATE TABLE IF NOT EXISTS "passage_items" (
 	"passage_id" varchar NOT NULL,
 	"item_id" varchar NOT NULL,
 	"order_index" integer NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "passages" (
+CREATE TABLE IF NOT EXISTS "passages" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"length_type" varchar(20) NOT NULL,
 	"text_html" text NOT NULL,
@@ -201,7 +201,7 @@ CREATE TABLE "passages" (
 	"active" boolean DEFAULT true
 );
 --> statement-breakpoint
-CREATE TABLE "practice_test_attempts" (
+CREATE TABLE IF NOT EXISTS "practice_test_attempts" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"session_id" varchar NOT NULL,
 	"item_id" varchar NOT NULL,
@@ -216,7 +216,7 @@ CREATE TABLE "practice_test_attempts" (
 	"calculator_used" boolean DEFAULT false
 );
 --> statement-breakpoint
-CREATE TABLE "practice_test_sessions" (
+CREATE TABLE IF NOT EXISTS "practice_test_sessions" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" varchar NOT NULL,
 	"state" varchar(20) NOT NULL,
@@ -233,7 +233,7 @@ CREATE TABLE "practice_test_sessions" (
 	"updated_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "referrals" (
+CREATE TABLE IF NOT EXISTS "referrals" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"referrer_id" varchar NOT NULL,
 	"referred_user_id" varchar NOT NULL,
@@ -248,7 +248,7 @@ CREATE TABLE "referrals" (
 	"updated_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "refresh_tokens" (
+CREATE TABLE IF NOT EXISTS "refresh_tokens" (
 	"jti" varchar PRIMARY KEY NOT NULL,
 	"user_id" varchar NOT NULL,
 	"session_id" varchar NOT NULL,
@@ -259,7 +259,7 @@ CREATE TABLE "refresh_tokens" (
 	"revoked_at" timestamp
 );
 --> statement-breakpoint
-CREATE TABLE "sat_dates" (
+CREATE TABLE IF NOT EXISTS "sat_dates" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"test_date" timestamp NOT NULL,
 	"reg_deadline" timestamp NOT NULL,
@@ -267,7 +267,7 @@ CREATE TABLE "sat_dates" (
 	"is_future_cached" boolean DEFAULT true
 );
 --> statement-breakpoint
-CREATE TABLE "school_domains" (
+CREATE TABLE IF NOT EXISTS "school_domains" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"domain" varchar(100) NOT NULL,
 	"school_name" varchar(200),
@@ -278,7 +278,7 @@ CREATE TABLE "school_domains" (
 	CONSTRAINT "school_domains_domain_unique" UNIQUE("domain")
 );
 --> statement-breakpoint
-CREATE TABLE "schools" (
+CREATE TABLE IF NOT EXISTS "schools" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"name" varchar(200) NOT NULL,
 	"city" varchar(100),
@@ -289,7 +289,7 @@ CREATE TABLE "schools" (
 	"updated_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "sessions" (
+CREATE TABLE IF NOT EXISTS "sessions" (
 	"id" varchar PRIMARY KEY NOT NULL,
 	"user_id" varchar NOT NULL,
 	"created_at" timestamp DEFAULT now(),
@@ -298,7 +298,7 @@ CREATE TABLE "sessions" (
 	"ua_hash" varchar
 );
 --> statement-breakpoint
-CREATE TABLE "support_requests" (
+CREATE TABLE IF NOT EXISTS "support_requests" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"name" varchar(100) NOT NULL,
 	"email" varchar(200) NOT NULL,
@@ -310,7 +310,7 @@ CREATE TABLE "support_requests" (
 	"user_id" varchar
 );
 --> statement-breakpoint
-CREATE TABLE "user_levels" (
+CREATE TABLE IF NOT EXISTS "user_levels" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" varchar NOT NULL,
 	"track" varchar(20) NOT NULL,
@@ -319,7 +319,7 @@ CREATE TABLE "user_levels" (
 	"last_change_at" timestamp DEFAULT now()
 );
 --> statement-breakpoint
-CREATE TABLE "user_streaks" (
+CREATE TABLE IF NOT EXISTS "user_streaks" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" varchar NOT NULL,
 	"current_streak" integer DEFAULT 0,
@@ -327,7 +327,7 @@ CREATE TABLE "user_streaks" (
 	"last_completed_date" timestamp
 );
 --> statement-breakpoint
-CREATE TABLE "users" (
+CREATE TABLE IF NOT EXISTS "users" (
 	"id" varchar PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"username" varchar(20) NOT NULL,
 	"first_name" varchar(50),
@@ -364,14 +364,14 @@ CREATE TABLE "users" (
 	CONSTRAINT "users_email_unique" UNIQUE("email")
 );
 --> statement-breakpoint
-CREATE INDEX "attempts_user_mode_track_started_idx" ON "attempts" USING btree ("user_id","mode","track","started_at");--> statement-breakpoint
-CREATE INDEX "baseline_logs_user_session_idx" ON "baseline_question_logs" USING btree ("user_id","session_id");--> statement-breakpoint
-CREATE INDEX "baseline_logs_session_question_idx" ON "baseline_question_logs" USING btree ("session_id","question_number");--> statement-breakpoint
-CREATE INDEX "items_bank_level_domain_subskill_idx" ON "items" USING btree ("bank","level_tag","domain","subskill","active");--> statement-breakpoint
-CREATE INDEX "items_purpose_level_section_idx" ON "items" USING btree ("purpose","level_tag","section","active");--> statement-breakpoint
-CREATE INDEX "magic_tokens_email_expires_idx" ON "magic_tokens" USING btree ("email","expires_at");--> statement-breakpoint
-CREATE INDEX "passage_items_passage_id_idx" ON "passage_items" USING btree ("passage_id");--> statement-breakpoint
-CREATE INDEX "practice_test_attempts_session_idx" ON "practice_test_attempts" USING btree ("session_id");
+CREATE INDEX IF NOT EXISTS "attempts_user_mode_track_started_idx" ON "attempts" USING btree ("user_id","mode","track","started_at");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "baseline_logs_user_session_idx" ON "baseline_question_logs" USING btree ("user_id","session_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "baseline_logs_session_question_idx" ON "baseline_question_logs" USING btree ("session_id","question_number");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "items_bank_level_domain_subskill_idx" ON "items" USING btree ("bank","level_tag","domain","subskill","active");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "items_purpose_level_section_idx" ON "items" USING btree ("purpose","level_tag","section","active");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "magic_tokens_email_expires_idx" ON "magic_tokens" USING btree ("email","expires_at");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "passage_items_passage_id_idx" ON "passage_items" USING btree ("passage_id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "practice_test_attempts_session_idx" ON "practice_test_attempts" USING btree ("session_id");
 
 -- Keep application tables inaccessible to browser API roles by default.
 ALTER TABLE public."analytics_events" ENABLE ROW LEVEL SECURITY;
