@@ -1,14 +1,11 @@
 // Enhanced Database Connection Pool for High School Student Scale
 // Optimizes connection management and query performance
 
-import { Pool, neonConfig, type PoolConfig } from '@neondatabase/serverless';
-import { drizzle } from 'drizzle-orm/neon-serverless';
-import ws from "ws";
+import pg, { type Pool, type PoolConfig } from 'pg';
+import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from "../../shared/schema.js";
 import { logger } from "../utils/logger.js";
 import { databaseCircuitBreaker, withCircuitBreaker } from "../utils/circuitBreaker.js";
-
-neonConfig.webSocketConstructor = ws;
 
 if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL must be set. Did you forget to provision a database?");
@@ -44,7 +41,7 @@ class DatabaseConnectionManager {
       connectionTimeoutMillis: 5000, // 5 seconds connection timeout
     };
 
-    this.pool = new Pool(poolConfig);
+    this.pool = new pg.Pool(poolConfig);
     this.db = drizzle({ client: this.pool, schema });
 
     // Setup connection monitoring
